@@ -26,6 +26,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    minify: 'terser',
+    minify: false,
+  },
+  esbuild: {
+    exclude: ['node_modules'],
   },
 })

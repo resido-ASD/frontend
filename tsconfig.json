@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "ignoreDeprecations": "6.0",
     "target": "ES2020",
     "useDefineForClassFields": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
@@ -11,22 +10,22 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@/domain/*": ["src/Domain/*"],
-      "@/infrastructure/*": ["src/Infrastructure/*"],
-      "@/presentation/*": ["src/View/*"],
-      "@/components/*": ["src/View/components/*"],
-      "@/pages/*": ["src/View/pages/*"],
-      "@/hooks/*": ["src/View/hooks/*"],
-      "@/handlers/*": ["src/View/handlers/*"],
-      "@/types/*": ["src/types/*"],
-      "@/utils/*": ["src/utils/*"]
+      "@/*": ["./src/*"],
+      "@/domain/*": ["./src/Domain/*"],
+      "@/infrastructure/*": ["./src/Infrastructure/*"],
+      "@/presentation/*": ["./src/View/*"],
+      "@/components/*": ["./src/View/components/*"],
+      "@/pages/*": ["./src/View/pages/*"],
+      "@/hooks/*": ["./src/View/hooks/*"],
+      "@/handlers/*": ["./src/View/handlers/*"],
+      "@/types/*": ["./src/types/*"],
+      "@/utils/*": ["./src/utils/*"]
     }
   },
   "include": ["src"],
