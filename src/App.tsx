@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Navbar } from '@/View/components/layout/Navbar'
+import { Header } from '@/View/components/layout/Header'
 import { RootLayout } from '@/View/components/layout/RootLayout'
 import { Home } from '@/View/pages/common/Home'
 import * as ResidentPages from '@/View/pages/resident'
@@ -10,7 +11,6 @@ import { UserRole } from '@/Domain/Enums/UserRole'
 const currentRole = UserRole.RESIDENT as UserRole
 
 export default function App() {
-
   const renderRoutes = () => {
     switch (currentRole) {
       case UserRole.RESIDENT:
@@ -43,13 +43,16 @@ export default function App() {
     <BrowserRouter>
       <RootLayout>
         <Navbar role={currentRole} />
-        <main className="flex-1 w-full">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            {renderRoutes()}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
+        <div className="flex-1 w-full">
+          <Header role={currentRole} />
+          <main>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              {renderRoutes()}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
+        </div>
       </RootLayout>
     </BrowserRouter>
   )
