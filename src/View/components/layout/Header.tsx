@@ -16,7 +16,7 @@ export const Header: React.FC<HeaderProps> = ({ role }) => {
   if (!user) return null
 
   return (
-    <header className="flex items-center justify-between px-6 py-4 md:ml-24">
+    <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 md:ml-24">
       <div className="flex items-center gap-3">
         <Avatar
           name={`${user.firstName} ${user.lastName}`}
@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({ role }) => {
           bgColor={config.mainColor}
           textColor="text-white"
         />
-        <div className="hidden sm:block">
+        <div>
           <p className="text-sm font-semibold text-slate-800">
             {user.firstName} {user.lastName}
           </p>
@@ -38,7 +38,7 @@ export const Header: React.FC<HeaderProps> = ({ role }) => {
         onClick={logout}
         className={`flex items-center gap-2 px-4 py-2 rounded-full ${config.mainColor} text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-3d`}
       >
-        <span className="hidden sm:inline">Logout</span>
+        <span>Logout</span>
         <LogOut size={16} strokeWidth={2} />
       </button>
     </header>

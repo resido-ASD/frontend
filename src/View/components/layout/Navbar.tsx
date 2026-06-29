@@ -148,7 +148,6 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
 
       <div className="hidden md:block" style={{ marginLeft: '120px' }} />
 
-      <div className="md:hidden h-24" />
     </>
   )
 }
