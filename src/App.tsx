@@ -1,16 +1,54 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Navbar } from '@/View/components/layout/Navbar'
 import { RootLayout } from '@/View/components/layout/RootLayout'
+import { Home } from '@/View/pages/common/Home'
+import * as ResidentPages from '@/View/pages/resident'
+import * as EmployeePages from '@/View/pages/employee'
+import * as ManagerPages from '@/View/pages/manager'
 import { UserRole } from '@/Domain/Enums/UserRole'
 
+const currentRole = UserRole.RESIDENT as UserRole
+
 export default function App() {
-  const currentRole = UserRole.RESIDENT
+
+  const renderRoutes = () => {
+    switch (currentRole) {
+      case UserRole.RESIDENT:
+        return (
+          <>
+            <Route path="/dashboard" element={<ResidentPages.Dashboard />} />
+            <Route path="/services" element={<ResidentPages.Services />} />
+          </>
+        )
+      case UserRole.EMPLOYEE:
+        return (
+          <>
+            <Route path="/tasks" element={<EmployeePages.Tasks />} />
+            <Route path="/history" element={<EmployeePages.History />} />
+          </>
+        )
+      case UserRole.MANAGER:
+        return (
+          <>
+            <Route path="/dashboard" element={<ManagerPages.Dashboard />} />
+            <Route path="/services" element={<ManagerPages.Services />} />
+          </>
+        )
+      default:
+        return null
+    }
+  }
 
   return (
     <BrowserRouter>
       <RootLayout>
         <Navbar role={currentRole} />
         <main className="flex-1 w-full">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            {renderRoutes()}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </main>
       </RootLayout>
     </BrowserRouter>
