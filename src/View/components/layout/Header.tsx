@@ -17,16 +17,14 @@ export const Header: React.FC<HeaderProps> = ({ role }) => {
 
   return (
     <header className="flex items-center justify-between px-6 py-4 md:ml-24">
-      <button
-        onClick={logout}
-        className={`flex items-center gap-2 px-4 py-2 rounded-full ${config.mainColor} text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-3d`}
-      >
-        <LogOut size={16} strokeWidth={2} />
-        <span className="hidden sm:inline">Logout</span>
-      </button>
-
       <div className="flex items-center gap-3">
-        <div className="text-right hidden sm:block">
+        <Avatar
+          name={`${user.firstName} ${user.lastName}`}
+          size="md"
+          bgColor={config.mainColor}
+          textColor="text-white"
+        />
+        <div className="hidden sm:block">
           <p className="text-sm font-semibold text-slate-800">
             {user.firstName} {user.lastName}
           </p>
@@ -34,13 +32,15 @@ export const Header: React.FC<HeaderProps> = ({ role }) => {
             {RoleConfig[user.role].label}
           </p>
         </div>
-        <Avatar
-          name={`${user.firstName} ${user.lastName}`}
-          size="md"
-          bgColor={config.contentColor}
-          textColor={config.textColor}
-        />
       </div>
+
+      <button
+        onClick={logout}
+        className={`flex items-center gap-2 px-4 py-2 rounded-full ${config.mainColor} text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-3d`}
+      >
+        <span className="hidden sm:inline">Logout</span>
+        <LogOut size={16} strokeWidth={2} />
+      </button>
     </header>
   )
 }
