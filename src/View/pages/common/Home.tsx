@@ -1,9 +1,21 @@
+import UserProfileCard from '@/View/components/feature/UserProfileCard';
+
 export function Home() {
-  return (
-    <div className="p-6 pb-20 md:pb-6 md:ml-20 flex items-center justify-center min-h-[calc(100vh-80px)]">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome Home</h1>
-      </div>
-    </div>
-  )
+    // Local mock user to test the visual output
+    const localMockUser = {
+        username: 'farbodftth',
+        firstName: 'Farbod',
+        lastName: 'Fattahi',
+        email: 'farbodft@gmail.com',
+        role: 'resident' as const,
+        buildingName: 'Grand Horizon Tower'
+    };
+
+    return (
+        <div className="p-6 md:p-8 pl-6 md:pl-48 flex flex-col gap-6">
+            <div className="w-full flex justify-start">
+                <UserProfileCard user={localMockUser} />
+            </div>
+        </div>
+    );
 }

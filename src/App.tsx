@@ -43,7 +43,7 @@ export default function App() {
     <BrowserRouter>
       <RootLayout>
         <Navbar role={currentRole} />
-        <div className="flex-1 w-full">
+        <div className="flex-1 w-full" dir='ltr'>
           <Header role={currentRole} />
           <main>
             <Routes>
