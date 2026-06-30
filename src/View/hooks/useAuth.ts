@@ -8,6 +8,7 @@ const mockUser: User = {
   role: 'resident',
   firstName: 'Mobina',
   lastName: 'Rashidi',
+  buildingName: 'Grand Horizon Tower',
 }
 
 export const useAuth = () => {

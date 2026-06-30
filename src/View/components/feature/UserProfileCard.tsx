@@ -1,16 +1,8 @@
 import { Avatar } from "@/View/components/common/Avatar.tsx";
-
-interface UserProfile {
-    username: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: 'resident' | 'manager' | 'worker';
-    buildingName?: string;
-}
+import {User} from "@/Domain/Entities/User.ts";
 
 interface UserProfileCardProps {
-    user: UserProfile;
+    user: User;
 }
 
 interface RoleTheme {
@@ -20,7 +12,7 @@ interface RoleTheme {
     roleText: string;
 }
 
-const THEME_MAP: Record<UserProfile['role'], RoleTheme> = {
+const THEME_MAP: Record<User['role'], RoleTheme> = {
     resident: {
         avatarBg: 'bg-resident-main text-resident-content shadow-lg shadow-resident-main/20',
         badgeBg: 'bg-resident-main text-resident-content shadow-md shadow-resident-main/10',
@@ -33,11 +25,11 @@ const THEME_MAP: Record<UserProfile['role'], RoleTheme> = {
         boxBg: 'bg-manager-content/40 border-manager-content/50',
         roleText: 'Building Manager',
     },
-    worker: {
+    employee: {
         avatarBg: 'bg-worker-main text-worker-content shadow-lg shadow-worker-main/20',
         badgeBg: 'bg-worker-main text-worker-content shadow-md shadow-worker-main/10',
         boxBg: 'bg-worker-content/30 border-worker-content/40',
-        roleText: 'Operations Staff',
+        roleText: 'Employee',
     },
 };
 
