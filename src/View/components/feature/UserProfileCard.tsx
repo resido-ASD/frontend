@@ -1,3 +1,4 @@
+import { Avatar } from "@/View/components/common/Avatar.tsx";
 
 interface UserProfile {
     username: string;
@@ -41,18 +42,21 @@ const THEME_MAP: Record<UserProfile['role'], RoleTheme> = {
 };
 
 export default function UserProfileCard({ user }: UserProfileCardProps) {
-    const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
     const theme = THEME_MAP[user.role];
+    const fullName = `${user.firstName} ${user.lastName}`
     const showBuilding = (user.role === 'resident' || user.role === 'manager') && user.buildingName;
 
     return (
         <div className="w-full max-w-sm flex flex-col gap-4">
-            {/* Profile Card */}
             <div className="w-full bg-white/40 backdrop-blur-xl border border-white/50 rounded-3xl shadow-3d p-6 flex flex-col items-center text-center transition-all duration-300 hover:bg-white/50 hover:shadow-2xl">
 
-                {/* Top Section: Avatar & Role Badge */}
-                <div className={`w-24 h-24 rounded-2xl flex items-center justify-center font-mono font-black text-2xl select-none mb-4 transition-all duration-500 ${theme.avatarBg}`}>
-                    {initials}
+                <div className="mb-6">
+                    <Avatar
+                        name={fullName}
+                        bgColor={theme.avatarBg}
+                        textColor={theme.badgeBg}
+                        size='xl'
+                    />
                 </div>
 
                 <span className={`px-3.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-xl select-none mb-4 transition-all duration-500 ${theme.badgeBg}`}>
