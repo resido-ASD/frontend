@@ -3,6 +3,7 @@ import { Navbar } from '@/View/components/layout/Navbar'
 import { Header } from '@/View/components/layout/Header'
 import { RootLayout } from '@/View/components/layout/RootLayout'
 import { Home } from '@/View/pages/common/Home'
+import { Login } from '@/View/pages/common/Login'
 import * as ResidentPages from '@/View/pages/resident'
 import * as EmployeePages from '@/View/pages/employee'
 import * as ManagerPages from '@/View/pages/manager'
@@ -41,19 +42,28 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <RootLayout>
-        <Navbar role={currentRole} />
-        <div className="flex-1 w-full">
-          <Header role={currentRole} />
-          <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              {renderRoutes()}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
-      </RootLayout>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          path="/*"
+          element={
+            <RootLayout>
+              <Navbar role={currentRole} />
+              <div className="flex-1 w-full">
+                <Header role={currentRole} />
+                <main>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    {renderRoutes()}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </main>
+              </div>
+            </RootLayout>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   )
 }
