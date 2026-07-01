@@ -3,17 +3,8 @@ import type { User } from '@/Domain/Entities/User'
 import type { LoginRequest } from '@/Domain/Services/Interface/IAuthService'
 import { authService } from '@/Infrastructure/Services/AuthService'
 
-const mockUser: User = {
-  id: '1',
-  username: 'mobina',
-  email: 'mobina@gmail.com',
-  role: 'resident',
-  firstName: 'Mobina',
-  lastName: 'Rashidi',
-}
-
 export const useAuth = () => {
-  const [user, setUser] = useState<User | null>(mockUser)
+  const [user, setUser] = useState<User | null>(authService.getUser())
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -22,10 +13,22 @@ export const useAuth = () => {
     setError(null)
     try {
       const response = await authService.login(data)
-      setUser(response.user)
+      const mappedUser: User = {
+        id: response.user.id,
+        username: response.user.username,
+        email: response.user.email,
+        role: response.user.role,
+        firstName: response.user.first_name,
+        lastName: response.user.last_name,
+      }
+      setUser(mappedUser)
       return response
-    } catch (err) {
-      setError('Invalid username or password')
+    } catch (err: any) {
+      const message =
+        err.response?.data?.detail ||
+        err.response?.data?.message ||
+        'Invalid username or password'
+      setError(message)
       throw err
     } finally {
       setIsLoading(false)
@@ -35,7 +38,7 @@ export const useAuth = () => {
   const logout = () => {
     authService.logout()
     setUser(null)
-    window.location.href = '/'
+    window.location.href = '/login'
   }
 
   return {
