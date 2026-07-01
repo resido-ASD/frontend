@@ -39,7 +39,7 @@ export function Login() {
       const response = await login({ username, password })
       const role = response.user.role
 
-      if (role === 'employee') {
+      if (role === 'service_worker') {
         window.location.href = '/tasks'
       } else {
         window.location.href = '/dashboard'

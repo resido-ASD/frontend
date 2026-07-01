@@ -14,7 +14,7 @@ export interface LoginResponse {
     last_name: string
     email: string
     username: string
-    role: 'resident' | 'employee' | 'manager'
+    role: 'resident' | 'service_worker' | 'manager'
   }
 }
 

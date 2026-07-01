@@ -2,7 +2,7 @@ export interface User {
   id: number
   username: string
   email: string
-  role: 'resident' | 'employee' | 'manager'
+  role: 'resident' | 'service_worker' | 'manager'
   firstName: string
   lastName: string
 }
