@@ -25,7 +25,7 @@ const THEME_MAP: Record<User['role'], RoleTheme> = {
         boxBg: 'bg-manager-content/40 border-manager-content/50',
         roleText: 'Building Manager',
     },
-    employee: {
+    service_worker: {
         avatarBg: 'bg-worker-main text-worker-content shadow-lg shadow-worker-main/20',
         badgeBg: 'bg-worker-main text-worker-content shadow-md shadow-worker-main/10',
         boxBg: 'bg-worker-content/30 border-worker-content/40',

@@ -14,7 +14,7 @@ import type { UserRole as UserRoleType } from '@/Domain/Enums/UserRole'
 export default function App() {
   const { user, isAuthenticated } = useAuth()
 
-  const currentRole: UserRoleType = (user?.role || 'resident') as UserRoleType
+  const currentRole = (user?.role || 'resident') as UserRoleType
 
   const renderRoutes = () => {
     switch (currentRole) {
@@ -28,7 +28,7 @@ export default function App() {
       case UserRole.EMPLOYEE:
         return (
           <>
-            <Route path="/dashboard" element={<EmployeePages.Dashboard/>} />
+            <Route path="/dashboard" element={<EmployeePages.Dashboard />} />
             <Route path="/tasks" element={<EmployeePages.Tasks />} />
             <Route path="/history" element={<EmployeePages.History />} />
           </>
@@ -47,19 +47,32 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <RootLayout>
-        <Navbar role={currentRole} />
-        <div className="flex-1 w-full" dir='ltr'>
-          <Header role={currentRole} />
-          <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              {renderRoutes()}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
-      </RootLayout>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          path="/*"
+          element={
+            isAuthenticated ? (
+              <RootLayout>
+                <Navbar role={currentRole} />
+                <div className="flex-1 w-full" dir="ltr">
+                  <Header role={currentRole} />
+                  <main>
+                    <Routes>
+                      <Route path="/" element={<Home />} />
+                      {renderRoutes()}
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                  </main>
+                </div>
+              </RootLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+      </Routes>
     </BrowserRouter>
   )
 }
