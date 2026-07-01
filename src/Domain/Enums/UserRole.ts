@@ -1,6 +1,6 @@
 export enum UserRole {
   RESIDENT = 'resident',
-  EMPLOYEE = 'employee', 
+  EMPLOYEE = 'service_worker', 
   MANAGER = 'manager',
 }
 
@@ -12,7 +12,7 @@ export const RoleConfig = {
     textColor: 'text-resident-main',
   },
   [UserRole.EMPLOYEE]: {
-    label: 'Employee',
+    label: 'Service_worker',
     mainColor: 'bg-worker-main',
     contentColor: 'bg-worker-content',
     textColor: 'text-worker-main',

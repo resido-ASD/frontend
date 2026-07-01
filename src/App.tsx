@@ -3,14 +3,19 @@ import { Navbar } from '@/View/components/layout/Navbar'
 import { Header } from '@/View/components/layout/Header'
 import { RootLayout } from '@/View/components/layout/RootLayout'
 import { Home } from '@/View/pages/common/Home'
+import { Login } from '@/View/pages/common/Login'
 import * as ResidentPages from '@/View/pages/resident'
 import * as EmployeePages from '@/View/pages/employee'
 import * as ManagerPages from '@/View/pages/manager'
 import { UserRole } from '@/Domain/Enums/UserRole'
-
-const currentRole = UserRole.RESIDENT as UserRole
+import { useAuth } from '@/View/hooks/useAuth'
+import type { UserRole as UserRoleType } from '@/Domain/Enums/UserRole'
 
 export default function App() {
+  const { user, isAuthenticated } = useAuth()
+
+  const currentRole: UserRoleType = (user?.role || 'resident') as UserRoleType
+
   const renderRoutes = () => {
     switch (currentRole) {
       case UserRole.RESIDENT:
