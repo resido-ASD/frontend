@@ -35,10 +35,10 @@ export const useAuth = () => {
     }
   }
 
-  const logout = () => {
-    authService.logout()
-    setUser(null)
-    window.location.href = '/login'
+  const logout = async () => {
+  await authService.logout()
+  setUser(null)
+  window.location.href = '/login'
   }
 
   return {

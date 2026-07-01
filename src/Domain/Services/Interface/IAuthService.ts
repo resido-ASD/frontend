@@ -20,7 +20,7 @@ export interface LoginResponse {
 
 export interface IAuthService {
   login(data: LoginRequest): Promise<LoginResponse>
-  logout(): void
+  logout(): Promise<void>
   getToken(): string | null
   getUser(): User | null
 }

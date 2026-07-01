@@ -24,10 +24,19 @@ export class AuthService implements IAuthService {
     return response.data
   }
 
-  logout(): void {
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('refresh_token')
-    localStorage.removeItem('user')
+  async logout(): Promise<void> {
+    const refresh = localStorage.getItem('refresh_token')
+
+    try {
+      if (refresh) {
+        await httpClient.post('/auth/logout/', { refresh })
+      }
+    } catch {
+    } finally {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      localStorage.removeItem('user')
+    }
   }
 
   getToken(): string | null {
