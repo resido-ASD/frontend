@@ -1,7 +1,16 @@
+import { useAuth } from '@/View/hooks/useAuth'
+import UserProfileCard from '@/View/components/feature/UserProfileCard'
+
 export function ResidentDashboard() {
-  return (
-    <div className="px-6 pb-20 md:pb-6 md:ml-24">
-      <h1 className="text-3xl font-bold mb-4">Dashboard</h1>
-    </div>
-  )
+    const { user } = useAuth()
+
+    if (!user) return <div>Loading...</div>
+
+    return (
+        <div className="p-6 md:p-8 pl-6 md:pl-48 flex flex-col lg:flex-row gap-6">
+            <div className="w-full flex justify-start">
+                <UserProfileCard user={user} />
+            </div>
+        </div>
+    )
 }
