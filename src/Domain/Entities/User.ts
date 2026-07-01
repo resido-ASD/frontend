@@ -5,4 +5,5 @@ export interface User {
   role: 'resident' | 'service_worker' | 'manager'
   firstName: string
   lastName: string
+  buildingName: string
 }

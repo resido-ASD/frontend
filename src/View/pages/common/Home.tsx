@@ -1,9 +1,8 @@
+
 export function Home() {
-  return (
-    <div className="p-6 pb-20 md:pb-6 md:ml-20 flex items-center justify-center min-h-[calc(100vh-80px)]">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome Home</h1>
-      </div>
-    </div>
-  )
+    return (
+        <div className="p-6 md:p-8 pl-6 md:pl-48 flex flex-col gap-6">
+
+        </div>
+    );
 }

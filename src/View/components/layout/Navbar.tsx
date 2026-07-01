@@ -39,6 +39,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
       case UserRole.EMPLOYEE:
         return [
           {
+            id: 'dashboard',
+            label: 'Dashboard',
+            icon: LayoutDashboard,
+            path: '/dashboard'
+          },
+          {
             id: 'tasks',
             label: 'My Tasks',
             icon: CheckSquare,
