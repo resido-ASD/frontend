@@ -4,6 +4,7 @@ import { Header } from '@/View/components/layout/Header'
 import { RootLayout } from '@/View/components/layout/RootLayout'
 import { Home } from '@/View/pages/common/Home'
 import { Login } from '@/View/pages/common/Login'
+import {Register} from "@/View/pages/common/Register.tsx";
 import * as ResidentPages from '@/View/pages/resident'
 import * as EmployeePages from '@/View/pages/employee'
 import * as ManagerPages from '@/View/pages/manager'
@@ -49,6 +50,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         <Route
           path="/*"
