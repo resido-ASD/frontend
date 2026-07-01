@@ -23,6 +23,7 @@ export default function App() {
       case UserRole.EMPLOYEE:
         return (
           <>
+            <Route path="/dashboard" element={<EmployeePages.Dashboard/>} />
             <Route path="/tasks" element={<EmployeePages.Tasks />} />
             <Route path="/history" element={<EmployeePages.History />} />
           </>
