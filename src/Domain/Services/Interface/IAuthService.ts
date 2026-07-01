@@ -6,11 +6,21 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  user: User
-  token: string
+  access: string
+  refresh: string
+  user: {
+    id: number
+    first_name: string
+    last_name: string
+    email: string
+    username: string
+    role: 'resident' | 'employee' | 'manager'
+  }
 }
 
 export interface IAuthService {
   login(data: LoginRequest): Promise<LoginResponse>
   logout(): void
+  getToken(): string | null
+  getUser(): User | null
 }
