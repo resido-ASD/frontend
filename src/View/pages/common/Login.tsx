@@ -36,8 +36,14 @@ export function Login() {
     if (!validate()) return
 
     try {
-      await login({ username, password })
-      navigate('/dashboard')
+      const response = await login({ username, password })
+      const role = response.user.role
+
+      if (role === 'employee') {
+        window.location.href = '/tasks'
+      } else {
+        window.location.href = '/dashboard'
+      }
     } catch {
     }
   }
