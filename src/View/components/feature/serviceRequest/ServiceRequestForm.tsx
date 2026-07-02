@@ -24,7 +24,7 @@ export const ServiceRequestForm: React.FC = () => {
 
       <FormInput
         label="Title"
-        placeholder="e.g. Broken pipe in bathroom"
+        placeholder="Enter request title"
         maxLength={200}
       />
 
