@@ -7,7 +7,7 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onGetStarted }) => {
   return (
-    <section className="flex flex-col items-center text-center py-16 px-4">
+    <section className="flex flex-col items-center justify-center text-center min-h-[calc(100vh-80px)] px-4">
       <div className="w-20 h-20 rounded-2xl bg-resident-main flex items-center justify-center mb-6 shadow-3d">
         <Building2 size={40} className="text-white" />
       </div>
