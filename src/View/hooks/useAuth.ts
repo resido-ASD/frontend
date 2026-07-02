@@ -1,19 +1,8 @@
 import { useState } from 'react'
 import type { User } from '@/Domain/Entities/User'
-
 import type { LoginRequest } from '@/Domain/Services/Interface/IAuthService'
 import { authService } from '@/Infrastructure/Services/AuthService'
 
-
-const mockUser: User = {
-  id: '1',
-  username: 'mobina',
-  email: 'mobina@gmail.com',
-  role: 'resident',
-  firstName: 'Mobina',
-  lastName: 'Rashidi',
-  buildingName: 'Grand Horizon Tower',
-}
 
 
 export const useAuth = () => {
