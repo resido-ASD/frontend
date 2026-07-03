@@ -1,0 +1,79 @@
+import type {
+  IServiceRequestService,
+  CreateServiceRequestInput,
+} from '@/Domain/Services/Interface/IServiceRequestService'
+import type { ServiceRequest } from '@/Domain/Entities/ServiceRequest'
+import type { User } from '@/Domain/Entities/User'
+import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
+import { authService } from '@/Infrastructure/Services/AuthService'
+import type {
+  ApiUser,
+  ApiServiceRequestDetail,
+  ApiServiceRequestListItem,
+} from '@/Infrastructure/Interfaces/ServiceRequestDto'
+
+const mapUser = (user: ApiUser): User => ({
+  id: user.id,
+  username: user.username,
+  email: user.email,
+  role: user.role,
+  firstName: user.first_name,
+  lastName: user.last_name,
+})
+
+const mapListItem = (
+  item: ApiServiceRequestListItem
+): ServiceRequest => ({
+  id: item.id,
+  title: item.title,
+  description: item.description,
+  status: item.status,
+  resident: mapUser(item.resident),
+  assigned_worker: item.assigned_worker
+    ? mapUser(item.assigned_worker)
+    : null,
+  building_id: item.building_id,
+  unit_id: item.unit_id,
+  created_at: item.created_at,
+  updated_at: item.updated_at,
+})
+
+export class ServiceRequestService implements IServiceRequestService {
+  async create(data: CreateServiceRequestInput): Promise<ServiceRequest> {
+    const response = await httpClient.post<ApiServiceRequestDetail>(
+      '/service-requests/',
+      {
+        title: data.title,
+        description: data.description,
+        building_id: data.buildingId,
+        unit_id: data.unitId ?? null,
+      }
+    )
+
+    const detail = response.data
+    const currentUser = authService.getUser()
+
+    return {
+      id: detail.id,
+      title: detail.title,
+      description: detail.description,
+      status: detail.status,
+      resident: currentUser as User,
+      assigned_worker: null,
+      building_id: detail.building_id,
+      unit_id: detail.unit_id,
+      created_at: detail.created_at,
+      updated_at: detail.updated_at,
+    }
+  }
+
+  async list(): Promise<ServiceRequest[]> {
+    const response = await httpClient.get<ApiServiceRequestListItem[]>(
+      '/service-requests/'
+    )
+
+    return response.data.map(mapListItem)
+  }
+}
+
+export const serviceRequestService = new ServiceRequestService()

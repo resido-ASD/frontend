@@ -1,0 +1,37 @@
+export interface ApiUser {
+  id: number
+  first_name: string
+  last_name: string
+  email: string
+  username: string
+  role: 'resident' | 'service_worker' | 'manager'
+}
+
+export interface ApiServiceRequestDetail {
+  id: number
+  title: string
+  description: string
+  status: string
+  resident_id: number
+  building_id: number
+  unit_id: number | null
+  assigned_worker_id: number | null
+  assigned_by_id: number | null
+  assigned_at: string | null
+  completed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ApiServiceRequestListItem {
+  id: number
+  title: string
+  description: string
+  status: string
+  resident: ApiUser
+  assigned_worker: ApiUser | null
+  building_id: number
+  unit_id: number | null
+  created_at: string
+  updated_at: string
+}
