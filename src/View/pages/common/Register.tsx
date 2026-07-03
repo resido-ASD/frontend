@@ -5,13 +5,13 @@ import { useAuth } from '@/View/hooks/useAuth'
 
 export function Register() {
     const navigate = useNavigate()
-    const { isLoading, error } = useAuth()
+    const { register, isLoading, error } = useAuth()
 
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [username, setUsername] = useState('')
     const [email, setEmail] = useState('')
-    const [role, setRole] = useState<'resident' | 'manager' | 'worker'>('resident')
+    const [role, setRole] = useState<'resident' | 'manager' | 'service_worker'>('resident')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
 
@@ -57,7 +57,16 @@ export function Register() {
         e.preventDefault()
         if (!validate()) return
         try {
-            // connect to backend
+            await register({
+                first_name: firstName,
+                last_name: lastName,
+                email: email,
+                username: username,
+                role: role,
+                password: password,
+                password_confirm: confirmPassword
+            })
+
             window.location.href = '/login'
         } catch {}
     }
@@ -65,7 +74,7 @@ export function Register() {
     const ROLE_THEMES = {
         resident: 'bg-resident-main text-resident-content font-black',
         manager: 'bg-manager-main text-manager-content font-black',
-        worker: 'bg-worker-main text-worker-content font-black',
+        service_worker: 'bg-worker-main text-worker-content font-black',
     }
 
     return (
@@ -188,9 +197,9 @@ export function Register() {
                                 <div className="w-[1px] bg-slate-300 my-1 self-stretch" />
                                 <button
                                     type="button"
-                                    onClick={() => setRole('worker')}
+                                    onClick={() => setRole('service_worker')}
                                     className={`flex-1 py-1.5 text-xs rounded-lg transition-all duration-300 ${
-                                        role === 'worker' ? ROLE_THEMES.worker : 'text-slate-600 hover:text-slate-800'
+                                        role === 'service_worker' ? ROLE_THEMES.service_worker : 'text-slate-600 hover:text-slate-800'
                                     }`}
                                 >
                                     Worker
