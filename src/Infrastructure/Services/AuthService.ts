@@ -1,4 +1,4 @@
-import type { LoginRequest, LoginResponse, IAuthService } from '@/Domain/Services/Interface/IAuthService'
+import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, IAuthService } from '@/Domain/Services/Interface/IAuthService'
 import type { User } from '@/Domain/Entities/User'
 import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
 
@@ -21,6 +21,11 @@ export class AuthService implements IAuthService {
     }
     localStorage.setItem('user', JSON.stringify(mappedUser))
 
+    return response.data
+  }
+
+  async register(data: RegisterRequest): Promise<RegisterResponse> {
+    const response = await httpClient.post<RegisterResponse>('/auth/register/', data)
     return response.data
   }
 
