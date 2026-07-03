@@ -24,7 +24,7 @@ const getErrorMessage = (error: unknown): string => {
 }
 
 export function useAssignedServiceRequests(
-  workerId: number | undefined
+  workerId: number | null | undefined
 ): UseAssignedServiceRequestsResult {
   const [requests, setRequests] = useState<
     ServiceRequest[]
@@ -38,11 +38,9 @@ export function useAssignedServiceRequests(
 
   const fetchRequests =
     useCallback(async (): Promise<void> => {
-      if (workerId === undefined) {
+      if (workerId == null) {
         setRequests([])
-        setError(
-          'Authenticated worker information is unavailable.'
-        )
+        setError(null)
         setIsLoading(false)
         return
       }

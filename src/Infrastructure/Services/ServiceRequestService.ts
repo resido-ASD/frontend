@@ -1,6 +1,6 @@
 import type {
-  IServiceRequestService,
   CreateServiceRequestInput,
+  IServiceRequestService,
 } from '@/Domain/Services/Interface/IServiceRequestService'
 
 import type { ServiceRequest } from '@/Domain/Entities/ServiceRequest'
@@ -10,9 +10,9 @@ import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
 import { authService } from '@/Infrastructure/Services/AuthService'
 
 import type {
-  ApiUser,
   ApiServiceRequestDetail,
   ApiServiceRequestListItem,
+  ApiUser,
 } from '@/Infrastructure/Interfaces/ServiceRequestDto'
 
 const mapUser = (user: ApiUser): User => ({
