@@ -1,14 +1,30 @@
-import { useState } from 'react'
-import type { User } from '@/Domain/Entities/User'
-import type { LoginRequest } from '@/Domain/Services/Interface/IAuthService'
-import { authService } from '@/Infrastructure/Services/AuthService'
-
+import {useState} from 'react'
+import type {User} from '@/Domain/Entities/User'
+import type {LoginRequest, RegisterRequest} from '@/Domain/Services/Interface/IAuthService'
+import {authService} from '@/Infrastructure/Services/AuthService'
 
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(authService.getUser())
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const register = async (data: RegisterRequest) => {
+    setIsLoading(true)
+    setError(null)
+    try {
+      return await authService.register(data)
+    } catch (err: any) {
+      const message =
+        err.response?.data?.detail ||
+        err.response?.data?.message||
+        'Registration failed. Please check your inputs.'
+      setError(message)
+      throw err
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   const login = async (data: LoginRequest) => {
     setIsLoading(true)
@@ -50,5 +66,6 @@ export const useAuth = () => {
     error,
     login,
     logout,
+    register,
   }
 }
