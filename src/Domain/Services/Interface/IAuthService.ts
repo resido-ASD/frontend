@@ -41,5 +41,5 @@ export interface IAuthService {
   logout(): Promise<void>
   getToken(): string | null
   getUser(): User | null
-  register(): (data: RegisterRequest): Promise<RegisterResponse>
+  register(data: RegisterRequest): Promise<RegisterResponse>
 }
