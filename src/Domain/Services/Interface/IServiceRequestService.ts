@@ -9,5 +9,8 @@ export interface CreateServiceRequestInput {
 
 export interface IServiceRequestService {
   create(data: CreateServiceRequestInput): Promise<ServiceRequest>
+
   list(): Promise<ServiceRequest[]>
+
+  listAssignedToWorker(workerId: number): Promise<ServiceRequest[]>
 }

@@ -1,15 +1,18 @@
 import type {
-  IServiceRequestService,
   CreateServiceRequestInput,
+  IServiceRequestService,
 } from '@/Domain/Services/Interface/IServiceRequestService'
+
 import type { ServiceRequest } from '@/Domain/Entities/ServiceRequest'
 import type { User } from '@/Domain/Entities/User'
+
 import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
 import { authService } from '@/Infrastructure/Services/AuthService'
+
 import type {
-  ApiUser,
   ApiServiceRequestDetail,
   ApiServiceRequestListItem,
+  ApiUser,
 } from '@/Infrastructure/Interfaces/ServiceRequestDto'
 
 const mapUser = (user: ApiUser): User => ({
@@ -38,27 +41,38 @@ const mapListItem = (
   updated_at: item.updated_at,
 })
 
-export class ServiceRequestService implements IServiceRequestService {
-  async create(data: CreateServiceRequestInput): Promise<ServiceRequest> {
-    const response = await httpClient.post<ApiServiceRequestDetail>(
-      '/service-requests/',
-      {
-        title: data.title,
-        description: data.description,
-        building_id: data.buildingId,
-        unit_id: data.unitId ?? null,
-      }
-    )
+export class ServiceRequestService
+  implements IServiceRequestService
+{
+  async create(
+    data: CreateServiceRequestInput
+  ): Promise<ServiceRequest> {
+    const response =
+      await httpClient.post<ApiServiceRequestDetail>(
+        '/service-requests/',
+        {
+          title: data.title,
+          description: data.description,
+          building_id: data.buildingId,
+          unit_id: data.unitId ?? null,
+        }
+      )
 
     const detail = response.data
     const currentUser = authService.getUser()
+
+    if (!currentUser) {
+      throw new Error(
+        'Authenticated user information is unavailable.'
+      )
+    }
 
     return {
       id: detail.id,
       title: detail.title,
       description: detail.description,
       status: detail.status,
-      resident: currentUser as User,
+      resident: currentUser,
       assigned_worker: null,
       building_id: detail.building_id,
       unit_id: detail.unit_id,
@@ -68,12 +82,23 @@ export class ServiceRequestService implements IServiceRequestService {
   }
 
   async list(): Promise<ServiceRequest[]> {
-    const response = await httpClient.get<ApiServiceRequestListItem[]>(
-      '/service-requests/'
-    )
+    const response = await httpClient.get<
+      ApiServiceRequestListItem[]
+    >('/service-requests/')
+
+    return response.data.map(mapListItem)
+  }
+
+  async listAssignedToWorker(
+    workerId: number
+  ): Promise<ServiceRequest[]> {
+    const response = await httpClient.get<
+      ApiServiceRequestListItem[]
+    >(`/service-requests/workers/${workerId}/tasks/`)
 
     return response.data.map(mapListItem)
   }
 }
 
-export const serviceRequestService = new ServiceRequestService()
+export const serviceRequestService =
+  new ServiceRequestService()
