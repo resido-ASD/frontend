@@ -38,6 +38,29 @@ const mapListItem = (
   updated_at: item.updated_at,
 })
 
+const mapDetailItem = (
+    detail: ApiServiceRequestDetail,
+    fallbackResident?: User
+): ServiceRequest => ({
+  id: detail.id,
+  title: detail.title,
+  description: detail.description,
+  status: detail.status,
+  resident: fallbackResident ?? {
+    id: detail.resident_id,
+    username: '',
+    email: '',
+    role: 'resident',
+    firstName: 'Resident',
+    lastName: `#${detail.resident_id}`
+  },
+  assigned_worker: null,
+  building_id: detail.building_id,
+  unit_id: detail.unit_id,
+  created_at: detail.created_at,
+  updated_at: detail.updated_at
+})
+
 export class ServiceRequestService implements IServiceRequestService {
   async create(data: CreateServiceRequestInput): Promise<ServiceRequest> {
     const response = await httpClient.post<ApiServiceRequestDetail>(
@@ -73,6 +96,27 @@ export class ServiceRequestService implements IServiceRequestService {
     )
 
     return response.data.map(mapListItem)
+  }
+
+  async listWorkers(): Promise<User[]> {
+    const response = await httpClient.get<ApiUser[]>('/auth/workers/')
+    return response.data.map(mapUser)
+  }
+
+  async assignWorker(requestId: number, workerId: number): Promise<ServiceRequest> {
+    const response = await httpClient.patch<ApiServiceRequestDetail>(
+        `/service-requests/${requestId}/assign/`,
+        { worker_id: workerId }
+    )
+    return mapDetailItem(response.data)
+  }
+
+  async updateStatus(requestId: number, status: string): Promise<ServiceRequest> {
+    const response = await httpClient.patch<ApiServiceRequestListItem>(
+        `/service-requests/${requestId}/status/`,
+        { status }
+    )
+    return mapListItem(response.data)
   }
 }
 
