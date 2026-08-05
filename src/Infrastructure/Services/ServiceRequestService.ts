@@ -106,9 +106,7 @@ export class ServiceRequestService implements IServiceRequestService {
   }
 
   async list(): Promise<ServiceRequest[]> {
-    const response = await httpClient.get
-      ApiServiceRequestListItem[]
-    >('/service-requests/')
+    const response = await httpClient.get<ApiServiceRequestListItem[]>('/service-requests/')
 
     return response.data.map(mapListItem)
   }
@@ -116,9 +114,7 @@ export class ServiceRequestService implements IServiceRequestService {
   async listAssignedToWorker(
     workerId: number
   ): Promise<ServiceRequest[]> {
-    const response = await httpClient.get
-      ApiServiceRequestListItem[]
-    >(`/service-requests/workers/${workerId}/tasks/`)
+    const response = await httpClient.get<ApiServiceRequestListItem[]>(`/service-requests/workers/${workerId}/tasks/`)
 
     return response.data.map(mapListItem)
   }

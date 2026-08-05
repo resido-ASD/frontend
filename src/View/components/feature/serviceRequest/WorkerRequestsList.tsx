@@ -1,8 +1,11 @@
-import { Calendar, Building2, User, MapPin, Loader2 } from 'lucide-react'
+import { Calendar, Building2, User, MapPin, Wallet, Loader2 } from 'lucide-react'
 import { useAssignedServiceRequests } from "@/View/hooks/useAssignedServiceRequests"
 import { useUpdateStatus } from "@/View/hooks/useUpdateStatus"
 import { RequestStatus, statusConfig } from '@/Domain/Enums/ServiceRequestEnums'
 import { authService } from '@/Infrastructure/Services/AuthService'
+import { StatusBadge } from '@/View/components/common/StatusBadge'
+import { PaymentMethodBadge } from '@/View/components/common/PaymentMethodBadge'
+import { formatRequestDate, getUserFullName, formatBudget } from '@/utils/formatters'
 
 export const WorkerRequestsList: React.FC = () => {
     const currentUser = authService.getUser()
@@ -40,7 +43,6 @@ export const WorkerRequestsList: React.FC = () => {
 
     return (
         <div className="space-y-4 p-4 font-sans antialiased max-w-5xl mx-auto">
-            {/* Header */}
             <div className="flex justify-between items-center mb-6 border-b border-white/20 pb-3">
                 <h3 className="text-xl font-bold text-slate-800 tracking-tight">My Assigned Tasks</h3>
                 <span className="text-xs text-slate-500 font-semibold bg-white/50 backdrop-blur-sm px-3 py-1 rounded-full border border-white/60 shadow-sm">
@@ -55,13 +57,9 @@ export const WorkerRequestsList: React.FC = () => {
             ) : (
                 <div className="space-y-4">
                     {requests.map((request) => {
-                        const residentFullName = `${request.resident.firstName} ${request.resident.lastName}`
-                        const formattedDate = new Date(request.created_at).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                        })
-
+                        const residentFullName = getUserFullName(request.resident)
+                        const formattedDate = formatRequestDate(request.created_at)
+                        const formattedBudget = formatBudget(request.budget)
                         const currentConfig = statusConfig[request.status] || { color: 'text-slate-700' }
 
                         return (
@@ -70,9 +68,14 @@ export const WorkerRequestsList: React.FC = () => {
                                 className="bg-white/40 backdrop-blur-md rounded-2xl p-5 shadow-3d border border-white/50 hover:scale-[1.005] transition-all duration-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-6"
                             >
                                 <div className="flex-1 space-y-3 w-full">
-                                    <h3 className="text-base font-semibold text-slate-800 leading-tight capitalize">
-                                        {request.title}
-                                    </h3>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <h3 className="text-base font-semibold text-slate-800 leading-tight capitalize">
+                                            {request.title}
+                                        </h3>
+                                        <StatusBadge status={request.status} />
+                                        <PaymentMethodBadge paymentMethod={request.payment_method} />
+                                    </div>
+
                                     <p className="text-sm text-slate-500/90 leading-relaxed max-w-2xl">
                                         {request.description}
                                     </p>
@@ -96,6 +99,12 @@ export const WorkerRequestsList: React.FC = () => {
                                             <Calendar size={14} className="text-slate-400" />
                                             <span>{formattedDate}</span>
                                         </div>
+                                        {formattedBudget && (
+                                            <div className="flex items-center gap-1.5">
+                                                <Wallet size={14} className="text-slate-400" />
+                                                <span>Budget: {formattedBudget}</span>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 
