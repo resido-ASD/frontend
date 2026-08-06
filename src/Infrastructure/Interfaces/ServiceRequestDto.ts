@@ -19,6 +19,8 @@ export interface ApiServiceRequestDetail {
   assigned_by_id: number | null
   assigned_at: string | null
   completed_at: string | null
+  payment_method?: string | null
+  budget?: number | null
   created_at: string
   updated_at: string
 }
@@ -32,6 +34,8 @@ export interface ApiServiceRequestListItem {
   assigned_worker: ApiUser | null
   building_id: number
   unit_id: number | null
+  payment_method?: string | null
+  budget?: number | null
   created_at: string
   updated_at: string
 }
