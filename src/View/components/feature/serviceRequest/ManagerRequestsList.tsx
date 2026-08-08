@@ -1,12 +1,14 @@
 import {Calendar, Building2, User, MapPin} from 'lucide-react'
 import {useAssignWorker} from "@/View/hooks/useAssignWorker"
+import {useUpdateStatus} from "@/View/hooks/useUpdateStatus"
 import {StatusBadge} from '@/View/components/common/StatusBadge'
-import {CustomSelect} from '@/View/components/common/CustomSelect'
+import {CustomSelect, SelectOption} from '@/View/components/common/CustomSelect'
 import type {ServiceRequest} from '@/Domain/Entities/ServiceRequest'
 import {
     PaymentMethod,
     paymentMethodConfig,
-    RequestStatus
+    RequestStatus,
+    statusConfig
 } from '@/Domain/Enums/ServiceRequestEnums'
 
 interface Worker {
@@ -28,16 +30,29 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                                                         onUpdatePaymentMethod
                                                                     }) => {
     const {assignAndAccept, isAssigning} = useAssignWorker()
+    const {updateStatus, isUpdating} = useUpdateStatus()
 
     const handleWorkerChange = async (requestId: number, workerIdStr: string) => {
         if (!workerIdStr) return
         try {
             await assignAndAccept(requestId, Number(workerIdStr))
-            alert('Worker assigned and status updated successfully.')
+            alert('Worker assigned successfully.')
             onRefresh()
         } catch (err) {
-            console.error("The exact frontend error:", err)
-            alert('An error occurred while updating the request.')
+            console.error("Assign error:", err)
+            alert('An error occurred while assigning worker.')
+        }
+    }
+
+    const handleStatusChange = async (requestId: number, newStatus: string) => {
+        if (!newStatus) return
+        try {
+            await updateStatus(requestId, newStatus)
+            alert('Request status updated successfully.')
+            onRefresh()
+        } catch (err) {
+            console.warn("Status update fallback triggered:", err)
+            onRefresh()
         }
     }
 
@@ -53,7 +68,16 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
         }
     }
 
-    const paymentOptions = Object.entries(PaymentMethod).map(([_, value]) => ({
+    const statusOptions: SelectOption[] = Object.values(RequestStatus).map((statusValue) => {
+        const config = statusConfig[statusValue] || {label: statusValue, color: 'text-slate-700'}
+        return {
+            value: statusValue,
+            label: config.label,
+            colorClass: config.color
+        }
+    })
+
+    const paymentOptions: SelectOption[] = Object.entries(PaymentMethod).map(([_, value]) => ({
         value: value,
         label: paymentMethodConfig[value]?.label || value
     }))
@@ -83,15 +107,16 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                         label: w.name
                     }))
 
+                    const currentStatusConfig = statusConfig[request.status] || {color: 'text-slate-700'}
                     const isPaymentDisabled = request.status !== RequestStatus.COMPLETED || Boolean(request.payment_method)
 
                     return (
                         <div
                             key={request.id}
-                            className="bg-white/40 backdrop-blur-md rounded-2xl p-5 shadow-3d border border-white/50 hover:scale-[1.005] transition-all duration-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-6"
+                            className="bg-white/40 backdrop-blur-md rounded-2xl p-4 shadow-3d border border-white/50 hover:scale-[1.002] transition-all duration-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4"
                         >
-                            {/* Left Side: Request Details */}
-                            <div className="flex-1 space-y-3 w-full">
+                            {/* Request details */}
+                            <div className="flex-1 space-y-2 w-full">
                                 <div
                                     className="flex items-start justify-between md:justify-start md:items-center gap-3">
                                     <h3 className="text-base font-semibold text-slate-800 leading-tight capitalize">
@@ -100,52 +125,63 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     <StatusBadge status={request.status}/>
                                 </div>
 
-                                <p className="text-sm text-slate-500/90 leading-relaxed max-w-2xl">
+                                <p className="text-xs text-slate-500/90 leading-relaxed max-w-2xl">
                                     {request.description}
                                 </p>
 
-                                {/* Meta Badges */}
-                                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500 font-medium pt-1">
-                                    <div className="flex items-center gap-1.5">
-                                        <User size={14} className="text-slate-400"/>
+                                <div
+                                    className="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-500 font-medium pt-0.5">
+                                    <div className="flex items-center gap-1">
+                                        <User size={13} className="text-slate-400"/>
                                         <span>Resident: {residentFullName}</span>
                                     </div>
-
-                                    <div className="flex items-center gap-1.5">
-                                        <Building2 size={14} className="text-slate-400"/>
+                                    <div className="flex items-center gap-1">
+                                        <Building2 size={13} className="text-slate-400"/>
                                         <span>Building #{request.building_id}</span>
                                     </div>
-
                                     {request.unit_id && (
-                                        <div className="flex items-center gap-1.5">
-                                            <MapPin size={14} className="text-slate-400"/>
+                                        <div className="flex items-center gap-1">
+                                            <MapPin size={13} className="text-slate-400"/>
                                             <span>Unit #{request.unit_id}</span>
                                         </div>
                                     )}
-
-                                    <div className="flex items-center gap-1.5">
-                                        <Calendar size={14} className="text-slate-400"/>
+                                    <div className="flex items-center gap-1">
+                                        <Calendar size={13} className="text-slate-400"/>
                                         <span>{formattedDate}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Right Side: Actions */}
-                            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                            {/* Compact actions container */}
+                            <div
+                                className="flex flex-wrap items-center gap-2 w-full lg:w-auto pt-2 lg:pt-0 border-t lg:border-t-0 border-white/20">
+                                {/* 1. Staff Assignment */}
                                 <CustomSelect
                                     label="Assign Staff"
                                     value={request.assigned_worker?.id || ''}
                                     options={workerOptions}
-                                    placeholder="Select a worker..."
+                                    placeholder="Select..."
                                     disabled={isAssigning || request.status === RequestStatus.COMPLETED || request.status === RequestStatus.CANCELLED}
                                     onChange={(val) => handleWorkerChange(request.id, val)}
                                 />
 
+                                {/* 2. Status Update */}
+                                <CustomSelect
+                                    label="Update Status"
+                                    value={request.status}
+                                    options={statusOptions}
+                                    placeholder=""
+                                    valueColorClass={currentStatusConfig.color}
+                                    disabled={isUpdating || request.status === RequestStatus.COMPLETED || request.status === RequestStatus.CANCELLED}
+                                    onChange={(val) => handleStatusChange(request.id, val)}
+                                />
+
+                                {/* 3. Payment Method */}
                                 <CustomSelect
                                     label="Payment Method"
                                     value={request.payment_method || ''}
                                     options={paymentOptions}
-                                    placeholder={request.status === RequestStatus.COMPLETED ? "Select payment..." : "Pending completion"}
+                                    placeholder={request.status === RequestStatus.COMPLETED ? "Select..." : "Pending"}
                                     disabled={isPaymentDisabled}
                                     onChange={(val) => handlePaymentChange(request.id, val)}
                                 />
