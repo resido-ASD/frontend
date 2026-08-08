@@ -1,6 +1,7 @@
 export interface SelectOption {
     value: string | number
     label: string
+    colorClass?: string
 }
 
 interface CustomSelectProps {
@@ -9,6 +10,7 @@ interface CustomSelectProps {
     options: SelectOption[]
     placeholder?: string
     disabled?: boolean
+    valueColorClass?: string
     onChange: (value: string) => void
 }
 
@@ -18,6 +20,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                                                               options,
                                                               placeholder = "Select an option...",
                                                               disabled = false,
+                                                              valueColorClass = "text-slate-700",
                                                               onChange
                                                           }) => {
     return (
@@ -31,13 +34,19 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                     disabled={disabled}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    className="appearance-none bg-white/80 border border-slate-200/60 text-slate-700 text-xs rounded-lg block w-full p-2.5 pr-8 outline-none transition-all duration-150 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50 disabled:cursor-not-allowed font-semibold shadow-inner cursor-pointer"
+                    className={`appearance-none bg-white/80 border border-slate-200/60 text-xs rounded-lg block w-full p-2.5 pr-8 outline-none transition-all duration-150 focus:bg-white focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50 disabled:cursor-not-allowed font-semibold shadow-inner cursor-pointer ${valueColorClass}`}
                 >
-                    <option value="" className="text-slate-400">
-                        {placeholder}
-                    </option>
+                    {placeholder && (
+                        <option value="" className="text-slate-400">
+                            {placeholder}
+                        </option>
+                    )}
                     {options.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="text-slate-700">
+                        <option
+                            key={opt.value}
+                            value={opt.value}
+                            className={`capitalize font-semibold ${opt.colorClass || 'text-slate-700'}`}
+                        >
                             {opt.label}
                         </option>
                     ))}
