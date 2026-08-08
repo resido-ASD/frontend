@@ -6,6 +6,7 @@ import {
   CheckSquare,
   History,
   Home,
+  Receipt,
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 
@@ -21,6 +22,26 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
   const getNavItems = () => {
     switch (role) {
       case UserRole.RESIDENT:
+        return [
+          {
+            id: 'dashboard',
+            label: 'Dashboard',
+            icon: LayoutDashboard,
+            path: '/dashboard',
+          },
+          {
+            id: 'services',
+            label: 'Services',
+            icon: Wrench,
+            path: '/services',
+          },
+          {
+            id: 'charges',
+            label: 'Charges',
+            icon: Receipt,
+            path: '/charges',
+          },
+        ]
       case UserRole.MANAGER:
         return [
           {
