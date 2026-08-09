@@ -1,5 +1,6 @@
 stages:
   - validate
+  - test
   - build
 workflow:
   rules:
@@ -24,7 +25,7 @@ frontend-type-check:
   script:
     - npx tsc --noEmit
 frontend-unit-tests:
-  stage: validate
+  stage: test
   script:
     - npx vitest run --coverage
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
