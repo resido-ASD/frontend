@@ -13,16 +13,16 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
-        '@/domain': path.resolve(__dirname, './src/Domain'),
-        '@/infrastructure': path.resolve(__dirname, './src/Infrastructure'),
-        '@/presentation': path.resolve(__dirname, './src/View'),
-        '@/components': path.resolve(__dirname, './src/View/components'),
-        '@/pages': path.resolve(__dirname, './src/View/pages'),
-        '@/hooks': path.resolve(__dirname, './src/View/hooks'),
-        '@/handlers': path.resolve(__dirname, './src/View/handlers'),
-        '@/types': path.resolve(__dirname, './src/types'),
-        '@/utils': path.resolve(__dirname, './src/utils'),
+        '@': path.resolve(import.meta.dirname, './src'),
+        '@/domain': path.resolve(import.meta.dirname, './src/Domain'),
+        '@/infrastructure': path.resolve(import.meta.dirname, './src/Infrastructure'),
+        '@/presentation': path.resolve(import.meta.dirname, './src/View'),
+        '@/components': path.resolve(import.meta.dirname, './src/View/components'),
+        '@/pages': path.resolve(import.meta.dirname, './src/View/pages'),
+        '@/hooks': path.resolve(import.meta.dirname, './src/View/hooks'),
+        '@/handlers': path.resolve(import.meta.dirname, './src/View/handlers'),
+        '@/types': path.resolve(import.meta.dirname, './src/types'),
+        '@/utils': path.resolve(import.meta.dirname, './src/utils'),
       },
     },
     server: {
@@ -35,9 +35,6 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       sourcemap: false,
       minify: false,
-    },
-    esbuild: {
-      exclude: ['node_modules'],
     },
   }
 })
