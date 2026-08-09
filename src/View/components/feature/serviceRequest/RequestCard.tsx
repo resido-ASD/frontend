@@ -1,28 +1,29 @@
 import React from 'react'
-import { Calendar, Building2, User, MapPin } from 'lucide-react'
+import { Calendar, Building2, User, MapPin, Wallet } from 'lucide-react'
 import type { RequestCardProps } from '@/Domain/Types/ServiceRequestTypes'
 import { StatusBadge } from '@/View/components/common/StatusBadge'
+import { PaymentMethodBadge } from '@/View/components/common/PaymentMethodBadge'
+import { formatRequestDate, getUserFullName, formatBudget } from '@/utils/formatters'
 
 export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
-  const formattedDate = new Date(request.created_at).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-
-  const residentFullName = `${request.resident.firstName} ${request.resident.lastName}`
-
+  const formattedDate = formatRequestDate(request.created_at)
+  const residentFullName = getUserFullName(request.resident)
   const workerFullName = request.assigned_worker
-    ? `${request.assigned_worker.firstName} ${request.assigned_worker.lastName}`
+    ? getUserFullName(request.assigned_worker)
     : null
+  const formattedBudget = formatBudget(request.budget)
 
   return (
     <div className="bg-white/40 backdrop-blur-md rounded-2xl p-5 shadow-3d border border-white/50 hover:scale-[1.01] transition-all duration-200">
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between gap-3 mb-3">
         <h3 className="text-base font-semibold text-slate-800 leading-tight">
           {request.title}
         </h3>
-        <StatusBadge status={request.status} />
+
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <StatusBadge status={request.status} />
+          <PaymentMethodBadge paymentMethod={request.payment_method} />
+        </div>
       </div>
 
       <p className="text-sm text-slate-500 mb-4 line-clamp-2">
@@ -56,6 +57,13 @@ export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
           <div className="flex items-center gap-1.5">
             <User size={14} className="text-slate-400" />
             <span>Assigned: {workerFullName}</span>
+          </div>
+        )}
+
+        {formattedBudget && (
+          <div className="flex items-center gap-1.5">
+            <Wallet size={14} className="text-slate-400" />
+            <span>Budget: {formattedBudget}</span>
           </div>
         )}
       </div>

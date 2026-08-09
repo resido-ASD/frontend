@@ -1,0 +1,38 @@
+stages:
+  - validate
+  - build
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - when: never
+
+default:
+  image: node:20-alpine
+  interruptible: true
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+before_script:
+  - node --version
+  - npm --version
+  - npm ci --cache .npm --prefer-offline
+
+frontend-type-check:
+  stage: validate
+  script:
+    - npx tsc --noEmit
+
+frontend-build:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - dist/

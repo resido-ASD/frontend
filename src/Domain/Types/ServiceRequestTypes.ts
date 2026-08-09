@@ -8,6 +8,10 @@ export interface StatusBadgeProps {
   status: string
 }
 
+export interface PaymentMethodBadgeProps {
+  paymentMethod: string | null
+}
+
 export interface ServiceRequestFormErrors {
   title?: string
   description?: string

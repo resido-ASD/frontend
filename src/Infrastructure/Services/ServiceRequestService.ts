@@ -37,6 +37,8 @@ const mapListItem = (
     : null,
   building_id: item.building_id,
   unit_id: item.unit_id,
+  payment_method: item.payment_method ?? null,
+  budget: item.budget ?? null,
   created_at: item.created_at,
   updated_at: item.updated_at,
 })
@@ -60,6 +62,8 @@ const mapDetailItem = (
   assigned_worker: null,
   building_id: detail.building_id,
   unit_id: detail.unit_id,
+  payment_method: detail.payment_method ?? null,
+  budget: detail.budget ?? null,
   created_at: detail.created_at,
   updated_at: detail.updated_at
 })
@@ -94,15 +98,15 @@ export class ServiceRequestService implements IServiceRequestService {
       assigned_worker: null,
       building_id: detail.building_id,
       unit_id: detail.unit_id,
+      payment_method: detail.payment_method ?? null,
+      budget: detail.budget ?? null,
       created_at: detail.created_at,
       updated_at: detail.updated_at,
     }
   }
 
   async list(): Promise<ServiceRequest[]> {
-    const response = await httpClient.get<
-      ApiServiceRequestListItem[]
-    >('/service-requests/')
+    const response = await httpClient.get<ApiServiceRequestListItem[]>('/service-requests/')
 
     return response.data.map(mapListItem)
   }
@@ -110,9 +114,7 @@ export class ServiceRequestService implements IServiceRequestService {
   async listAssignedToWorker(
     workerId: number
   ): Promise<ServiceRequest[]> {
-    const response = await httpClient.get<
-      ApiServiceRequestListItem[]
-    >(`/service-requests/workers/${workerId}/tasks/`)
+    const response = await httpClient.get<ApiServiceRequestListItem[]>(`/service-requests/workers/${workerId}/tasks/`)
 
     return response.data.map(mapListItem)
   }

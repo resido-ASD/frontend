@@ -9,6 +9,8 @@ export interface ServiceRequest {
   assigned_worker: User | null
   building_id: number
   unit_id: number | null
+  payment_method: string | null
+  budget: number | null
   created_at: string
   updated_at: string
 }
