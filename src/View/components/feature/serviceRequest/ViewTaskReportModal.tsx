@@ -1,5 +1,5 @@
 import {createPortal} from 'react-dom'
-import {X, FileText, Wallet, AlignLeft, CheckCircle2} from 'lucide-react'
+import {X, Wallet, AlignLeft, CheckCircle2} from 'lucide-react'
 import {formatBudget} from '@/utils/formatters'
 
 interface ViewTaskReportModalProps {
