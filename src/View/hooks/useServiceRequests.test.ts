@@ -1,31 +1,42 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
+import {describe, expect, it, vi, beforeEach} from 'vitest'
+import {renderHook, waitFor} from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { RequestStatus } from '@/Domain/Enums/ServiceRequestEnums'
-import type { ServiceRequest } from '@/Domain/Entities/ServiceRequest'
+import {RequestStatus} from '@/Domain/Enums/ServiceRequestEnums'
+import type {ServiceRequest} from '@/Domain/Entities/ServiceRequest'
 
-const { executeMock } = vi.hoisted(() => ({
+const {executeMock} = vi.hoisted(() => ({
     executeMock: vi.fn(),
 }))
 
 vi.mock('@/Application/UseCases/GetServiceRequestsUseCase', () => ({
     GetServiceRequestsUseCase: vi.fn().mockImplementation(function () {
-        return { execute: executeMock }
+        return {execute: executeMock}
     }),
 }))
 
-const { useServiceRequests } = await import('./useServiceRequests')
+const {useServiceRequests} = await import('./useServiceRequests')
 
-const mockServiceRequest = {
+const mockServiceRequest: ServiceRequest = {
     id: 1,
     title: 'Elevator Maintenance',
     description: 'Regular checkup required',
-    category: 'elevator',
-    priority: 'high',
     status: RequestStatus.PENDING,
+    building_id: 5,
+    unit_id: null,
+    payment_method: null,
+    budget: null,
+    assigned_worker: null,
     created_at: '2026-08-01T00:00:00Z',
     updated_at: '2026-08-01T00:00:00Z',
-} as ServiceRequest
+    resident: {
+        id: 1,
+        firstName: 'Jane',
+        lastName: 'Doe',
+        email: 'jane@example.com',
+        username: 'janedoe',
+        role: 'resident',
+    },
+}
 
 describe('useServiceRequests', () => {
     beforeEach(() => {
@@ -35,7 +46,7 @@ describe('useServiceRequests', () => {
     it('loads service requests successfully', async () => {
         executeMock.mockResolvedValueOnce([mockServiceRequest])
 
-        const { result } = renderHook(() => useServiceRequests())
+        const {result} = renderHook(() => useServiceRequests())
         expect(result.current.isLoading).toBe(true)
 
         await waitFor(() => expect(result.current.isLoading).toBe(false))
@@ -47,7 +58,7 @@ describe('useServiceRequests', () => {
     it('sets an error message when loading fails', async () => {
         executeMock.mockRejectedValueOnce(new Error('Failed to fetch requests'))
 
-        const { result } = renderHook(() => useServiceRequests())
+        const {result} = renderHook(() => useServiceRequests())
 
         await waitFor(() => expect(result.current.isLoading).toBe(false))
 
@@ -58,7 +69,7 @@ describe('useServiceRequests', () => {
     it('sets default error message when error has no message string', async () => {
         executeMock.mockRejectedValueOnce('Unknown error')
 
-        const { result } = renderHook(() => useServiceRequests())
+        const {result} = renderHook(() => useServiceRequests())
 
         await waitFor(() => expect(result.current.isLoading).toBe(false))
 
@@ -68,7 +79,7 @@ describe('useServiceRequests', () => {
     it('refetches service requests when refetch is called', async () => {
         executeMock.mockResolvedValueOnce([mockServiceRequest])
 
-        const { result } = renderHook(() => useServiceRequests())
+        const {result} = renderHook(() => useServiceRequests())
         await waitFor(() => expect(result.current.isLoading).toBe(false))
 
         executeMock.mockResolvedValueOnce([])

@@ -1,23 +1,23 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import {describe, expect, it, vi} from 'vitest'
+import {render, screen} from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { RequestCard } from './RequestCard'
-import type { ServiceRequest } from '@/Domain/Entities/ServiceRequest'
+import {RequestCard} from './RequestCard'
+import type {ServiceRequest} from '@/Domain/Entities/ServiceRequest'
 
 // Mocking helper formatters to ensure predictable test output
 vi.mock('@/utils/formatters', () => ({
     formatRequestDate: vi.fn(() => 'Jan 15, 2026'),
-    getUserFullName: vi.fn((user) => (user ? `${user.first_name} ${user.last_name}` : '')),
+    getUserFullName: vi.fn((user) => (user ? `${user.firstName} ${user.lastName}` : '')),
     formatBudget: vi.fn((budget) => (budget ? `$${budget}` : null)),
 }))
 
 // Mocking child UI components
 vi.mock('@/View/components/common/StatusBadge', () => ({
-    StatusBadge: ({ status }: { status: string }) => <div data-testid="status-badge">{status}</div>,
+    StatusBadge: ({status}: { status: string }) => <div data-testid="status-badge">{status}</div>,
 }))
 
 vi.mock('@/View/components/common/PaymentMethodBadge', () => ({
-    PaymentMethodBadge: ({ paymentMethod }: { paymentMethod: string }) => (
+    PaymentMethodBadge: ({paymentMethod}: { paymentMethod: string }) => (
         <div data-testid="payment-badge">{paymentMethod}</div>
     ),
 }))
@@ -26,26 +26,27 @@ const mockRequestBase: ServiceRequest = {
     id: 1,
     title: 'Fix Plumbing Issues',
     description: 'Water leak under the kitchen sink.',
-    status: 'pending' as any,
-    payment_method: 'online' as any,
+    status: 'pending',
+    payment_method: 'online',
     building_id: 12,
+    unit_id: null,
+    assigned_worker: null,
+    budget: null,
     created_at: '2026-01-15T10:00:00Z',
     updated_at: '2026-01-15T10:00:00Z',
-    category: 'plumbing' as any,
-    priority: 'high' as any,
     resident: {
         id: 10,
-        first_name: 'John',
-        last_name: 'Doe',
+        firstName: 'John',
+        lastName: 'Doe',
         email: 'john@example.com',
         username: 'johndoe',
-        role: 'resident' as any,
+        role: 'resident',
     },
-} as ServiceRequest
+}
 
 describe('RequestCard Component', () => {
     it('renders request details correctly with minimal optional data', () => {
-        render(<RequestCard request={mockRequestBase} />)
+        render(<RequestCard request={mockRequestBase}/>)
 
         expect(screen.getByText('Fix Plumbing Issues')).toBeInTheDocument()
         expect(screen.getByText('Water leak under the kitchen sink.')).toBeInTheDocument()
@@ -70,15 +71,15 @@ describe('RequestCard Component', () => {
             budget: 150,
             assigned_worker: {
                 id: 20,
-                first_name: 'Alex',
-                last_name: 'Smith',
+                firstName: 'Alex',
+                lastName: 'Smith',
                 email: 'alex@example.com',
                 username: 'alexsmith',
-                role: 'worker' as any,
+                role: 'service_worker',
             },
-        } as ServiceRequest
+        }
 
-        render(<RequestCard request={fullRequest} />)
+        render(<RequestCard request={fullRequest}/>)
 
         expect(screen.getByText('Unit #402')).toBeInTheDocument()
         expect(screen.getByText('Assigned: Alex Smith')).toBeInTheDocument()
