@@ -1,5 +1,5 @@
 import {describe, expect, it, vi, beforeEach} from 'vitest'
-import {render, screen} from '@testing-library/react'
+import {render, screen, fireEvent} from '@testing-library/react'
 import '@testing-library/jest-dom'
 import {RequestStatus, PaymentMethod} from '@/Domain/Enums/ServiceRequestEnums'
 
@@ -64,7 +64,7 @@ describe('ManagerRequestsList', () => {
         expect(screen.getByText('Building #12')).toBeInTheDocument()
     })
 
-    it('disables Payment Method select when task is not completed', () => {
+it('disables Payment Method select when task is not completed', () => {
         render(
             <ManagerRequestsList
                 requests={[mockRequest]}
@@ -80,7 +80,7 @@ describe('ManagerRequestsList', () => {
     })
 
     it('enables Payment Method select when task status is COMPLETED and payment is not set', () => {
-        const completedRequest = {...mockRequest, status: RequestStatus.COMPLETED}
+        const completedRequest = { ...mockRequest, status: RequestStatus.COMPLETED }
 
         render(
             <ManagerRequestsList
@@ -116,5 +116,37 @@ describe('ManagerRequestsList', () => {
         const paymentSelect = selects[2]
 
         expect(paymentSelect).toBeDisabled()
+    })
+
+    it('disables View Report button when task status is not COMPLETED', () => {
+        render(
+            <ManagerRequestsList
+                requests={[mockRequest]}
+                workers={mockWorkers}
+                onRefresh={mockOnRefresh}
+            />
+        )
+
+        const viewReportBtn = screen.getByRole('button', { name: /View Report/i })
+        expect(viewReportBtn).toBeDisabled()
+    })
+
+    it('enables View Report button when task is COMPLETED and opens ViewTaskReportModal on click', () => {
+        const completedRequest = { ...mockRequest, status: RequestStatus.COMPLETED }
+
+        render(
+            <ManagerRequestsList
+                requests={[completedRequest]}
+                workers={mockWorkers}
+                onRefresh={mockOnRefresh}
+            />
+        )
+
+        const viewReportBtn = screen.getByRole('button', { name: /View Report/i })
+        expect(viewReportBtn).not.toBeDisabled()
+
+        fireEvent.click(viewReportBtn)
+
+        expect(screen.getByText('Worker Task Report')).toBeInTheDocument()
     })
 })

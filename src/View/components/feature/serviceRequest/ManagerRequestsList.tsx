@@ -1,8 +1,10 @@
-import {Calendar, Building2, User, MapPin} from 'lucide-react'
+import {useState} from 'react'
+import {Calendar, Building2, User, MapPin, FileSearch} from 'lucide-react'
 import {useAssignWorker} from "@/View/hooks/useAssignWorker"
 import {useUpdateStatus} from "@/View/hooks/useUpdateStatus"
 import {StatusBadge} from '@/View/components/common/StatusBadge'
 import {CustomSelect, SelectOption} from '@/View/components/common/CustomSelect'
+import {ViewTaskReportModal} from '@/View/components/feature/serviceRequest/ViewTaskReportModal'
 import type {ServiceRequest} from '@/Domain/Entities/ServiceRequest'
 import {
     PaymentMethod,
@@ -31,6 +33,20 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                                                     }) => {
     const {assignAndAccept, isAssigning} = useAssignWorker()
     const {updateStatus, isUpdating} = useUpdateStatus()
+
+    // Manage active report modal state for manager
+    const [selectedRequestIdForReport, setSelectedRequestIdForReport] = useState<number | null>(null)
+
+    // Find currently selected request
+    const selectedRequest = requests.find((req) => req.id === selectedRequestIdForReport)
+
+    // test mock data for now
+    // TODO: change when connecting to backend
+    const mockReportData = {
+        finalCost: 280000,
+        description: 'Completed all required service work and verified setup.',
+        submittedAt: '2026-08-10'
+    }
 
     const handleWorkerChange = async (requestId: number, workerIdStr: string) => {
         if (!workerIdStr) return
@@ -83,7 +99,7 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
     }))
 
     return (
-        <div className="space-y-4 p-4 font-sans antialiased">
+        <div className="space-y-4 p-4 font-sans antialiased max-w-6xl mx-auto">
             {/* Header */}
             <div className="flex justify-between items-center mb-6 border-b border-white/20 pb-3">
                 <h3 className="text-xl font-bold text-slate-800 tracking-tight">Building Service Requests</h3>
@@ -108,12 +124,13 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                     }))
 
                     const currentStatusConfig = statusConfig[request.status] || {color: 'text-slate-700'}
-                    const isPaymentDisabled = request.status !== RequestStatus.COMPLETED || Boolean(request.payment_method)
+                    const isCompleted = request.status === RequestStatus.COMPLETED || request.status === 'completed'
+                    const isPaymentDisabled = !isCompleted || Boolean(request.payment_method)
 
                     return (
                         <div
                             key={request.id}
-                            className="bg-white/40 backdrop-blur-md rounded-2xl p-4 shadow-3d border border-white/50 hover:scale-[1.002] transition-all duration-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4"
+                            className="bg-white/40 backdrop-blur-md rounded-2xl p-4 shadow-3d border border-white/50 hover:scale-[1.002] transition-all duration-200 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4"
                         >
                             {/* Request details */}
                             <div className="flex-1 space-y-2 w-full">
@@ -152,16 +169,16 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                 </div>
                             </div>
 
-                            {/* Compact actions container */}
+                            {/* Actions container */}
                             <div
-                                className="flex flex-wrap items-center gap-2 w-full lg:w-auto pt-2 lg:pt-0 border-t lg:border-t-0 border-white/20">
+                                className="flex flex-wrap items-center gap-2 w-full xl:w-auto pt-2 xl:pt-0 border-t xl:border-t-0 border-white/20">
                                 {/* 1. Staff Assignment */}
                                 <CustomSelect
                                     label="Assign Staff"
                                     value={request.assigned_worker?.id || ''}
                                     options={workerOptions}
                                     placeholder="Select..."
-                                    disabled={isAssigning || request.status === RequestStatus.COMPLETED || request.status === RequestStatus.CANCELLED}
+                                    disabled={isAssigning || isCompleted || request.status === RequestStatus.CANCELLED}
                                     onChange={(val) => handleWorkerChange(request.id, val)}
                                 />
 
@@ -172,7 +189,7 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     options={statusOptions}
                                     placeholder=""
                                     valueColorClass={currentStatusConfig.color}
-                                    disabled={isUpdating || request.status === RequestStatus.COMPLETED || request.status === RequestStatus.CANCELLED}
+                                    disabled={isUpdating || isCompleted || request.status === RequestStatus.CANCELLED}
                                     onChange={(val) => handleStatusChange(request.id, val)}
                                 />
 
@@ -181,16 +198,44 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     label="Payment Method"
                                     value={request.payment_method || ''}
                                     options={paymentOptions}
-                                    placeholder={request.status === RequestStatus.COMPLETED ? "Select..." : "Pending"}
+                                    placeholder={isCompleted ? "Select..." : "Pending"}
                                     disabled={isPaymentDisabled}
                                     onChange={(val) => handlePaymentChange(request.id, val)}
                                 />
-                            </div>
 
+                                {/* 4. View Report Button Container */}
+                                <div
+                                    className="flex flex-col gap-1 w-full sm:w-36 bg-white/30 p-2 rounded-xl border border-white/40 shadow-xs">
+                                    <label
+                                        className="text-[9px] font-bold text-slate-500 uppercase tracking-wider pl-0.5">
+                                        Worker Report
+                                    </label>
+                                    <button
+                                        type="button"
+                                        disabled={!isCompleted}
+                                        onClick={() => setSelectedRequestIdForReport(request.id)}
+                                        className={`flex items-center justify-center gap-1.5 w-full py-1.5 px-2 text-xs rounded-lg font-semibold transition-all duration-150 outline-none ${
+                                            isCompleted
+                                                ? 'bg-slate-800 text-white hover:scale-[1.02] active:scale-[0.98] shadow-3d cursor-pointer'
+                                                : 'bg-white/50 border border-slate-200/60 text-slate-400 cursor-not-allowed opacity-50'
+                                        }`}
+                                    >
+                                        <FileSearch size={14}/>
+                                        <span>View Report</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     )
                 })}
             </div>
+
+            {/* Manager Read-Only View Report Modal */}
+            <ViewTaskReportModal
+                isOpen={selectedRequestIdForReport !== null}
+                onClose={() => setSelectedRequestIdForReport(null)}
+                reportData={(selectedRequest as any)?.report || mockReportData}
+            />
         </div>
     )
 }
