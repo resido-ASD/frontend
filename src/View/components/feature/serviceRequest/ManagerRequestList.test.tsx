@@ -1,7 +1,7 @@
 import {describe, expect, it, vi, beforeEach} from 'vitest'
 import {render, screen, fireEvent} from '@testing-library/react'
 import '@testing-library/jest-dom'
-import {RequestStatus} from '@/Domain/Enums/ServiceRequestEnums'
+import {RequestStatus, PaymentMethod} from '@/Domain/Enums/ServiceRequestEnums'
 
 const {assignAndAcceptMock, updateStatusMock} = vi.hoisted(() => ({
     assignAndAcceptMock: vi.fn(),
@@ -26,7 +26,7 @@ const {ManagerRequestsList} = await import('./ManagerRequestsList')
 
 const mockWorkers = [{id: 1, name: 'John Doe'}]
 
-const mockPendingRequest: any = {
+const mockRequest: any = {
     id: 101,
     title: 'Fix Plumbing',
     description: 'Water leak in bath',
@@ -39,30 +39,100 @@ const mockPendingRequest: any = {
     payment_method: null,
 }
 
-describe('ManagerRequestsList - Task Report Features', () => {
+describe('ManagerRequestsList', () => {
     const mockOnRefresh = vi.fn()
+    const mockOnUpdatePaymentMethod = vi.fn()
 
     beforeEach(() => {
         assignAndAcceptMock.mockReset()
         updateStatusMock.mockReset()
         mockOnRefresh.mockReset()
+        mockOnUpdatePaymentMethod.mockReset()
     })
 
-    it('disables View Report button when task status is not COMPLETED', () => {
+    it('renders service request details accurately', () => {
         render(
             <ManagerRequestsList
-                requests={[mockPendingRequest]}
+                requests={[mockRequest]}
                 workers={mockWorkers}
                 onRefresh={mockOnRefresh}
             />
         )
 
-        const viewReportBtn = screen.getByRole('button', {name: /View Report/i})
+        expect(screen.getByText('Fix Plumbing')).toBeInTheDocument()
+        expect(screen.getByText('Resident: Ali Rezai')).toBeInTheDocument()
+        expect(screen.getByText('Building #12')).toBeInTheDocument()
+    })
+
+it('disables Payment Method select when task is not completed', () => {
+        render(
+            <ManagerRequestsList
+                requests={[mockRequest]}
+                workers={mockWorkers}
+                onRefresh={mockOnRefresh}
+            />
+        )
+
+        const selects = screen.getAllByRole('combobox')
+        const paymentSelect = selects[2]
+
+        expect(paymentSelect).toBeDisabled()
+    })
+
+    it('enables Payment Method select when task status is COMPLETED and payment is not set', () => {
+        const completedRequest = { ...mockRequest, status: RequestStatus.COMPLETED }
+
+        render(
+            <ManagerRequestsList
+                requests={[completedRequest]}
+                workers={mockWorkers}
+                onRefresh={mockOnRefresh}
+                onUpdatePaymentMethod={mockOnUpdatePaymentMethod}
+            />
+        )
+
+        const selects = screen.getAllByRole('combobox')
+        const paymentSelect = selects[2]
+
+        expect(paymentSelect).not.toBeDisabled()
+    })
+
+    it('locks Payment Method select if payment method is already submitted', () => {
+        const paidRequest = {
+            ...mockRequest,
+            status: RequestStatus.COMPLETED,
+            payment_method: PaymentMethod.SPLIT_EQUALLY,
+        }
+
+        render(
+            <ManagerRequestsList
+                requests={[paidRequest]}
+                workers={mockWorkers}
+                onRefresh={mockOnRefresh}
+            />
+        )
+
+        const selects = screen.getAllByRole('combobox')
+        const paymentSelect = selects[2]
+
+        expect(paymentSelect).toBeDisabled()
+    })
+
+    it('disables View Report button when task status is not COMPLETED', () => {
+        render(
+            <ManagerRequestsList
+                requests={[mockRequest]}
+                workers={mockWorkers}
+                onRefresh={mockOnRefresh}
+            />
+        )
+
+        const viewReportBtn = screen.getByRole('button', { name: /View Report/i })
         expect(viewReportBtn).toBeDisabled()
     })
 
     it('enables View Report button when task is COMPLETED and opens ViewTaskReportModal on click', () => {
-        const completedRequest = {...mockPendingRequest, status: RequestStatus.COMPLETED}
+        const completedRequest = { ...mockRequest, status: RequestStatus.COMPLETED }
 
         render(
             <ManagerRequestsList
@@ -72,7 +142,7 @@ describe('ManagerRequestsList - Task Report Features', () => {
             />
         )
 
-        const viewReportBtn = screen.getByRole('button', {name: /View Report/i})
+        const viewReportBtn = screen.getByRole('button', { name: /View Report/i })
         expect(viewReportBtn).not.toBeDisabled()
 
         fireEvent.click(viewReportBtn)
