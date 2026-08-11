@@ -1,4 +1,3 @@
-import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -8,6 +7,7 @@ import {
   Home,
   Receipt,
   CalendarCheck,
+  Megaphone
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 
@@ -62,6 +62,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             label: 'Services',
             icon: Wrench,
             path: '/services',
+          },
+          {
+            id: 'announcements',
+            label: 'Announcements',
+            icon: Megaphone,
+            path: '/announcements',
           },
         ]
       case UserRole.EMPLOYEE:
