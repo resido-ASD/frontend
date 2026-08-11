@@ -7,6 +7,7 @@ import {
   History,
   Home,
   Receipt,
+  CalendarCheck,
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 
@@ -40,6 +41,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             label: 'Charges',
             icon: Receipt,
             path: '/charges',
+          },
+          {
+            id: 'reservations',
+            label: 'Reservations',
+            icon: CalendarCheck,
+            path: '/reservations',
           },
         ]
       case UserRole.MANAGER:

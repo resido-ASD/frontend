@@ -25,6 +25,10 @@ export default function App() {
             <Route path="/dashboard" element={<ResidentPages.Dashboard />} />
             <Route path="/services" element={<ResidentPages.Services />} />
             <Route path="/charges" element={<ResidentPages.Charges />} />
+            <Route
+              path="/reservations"
+              element={<ResidentPages.Reservations />}
+            />
           </>
         )
       case UserRole.EMPLOYEE:

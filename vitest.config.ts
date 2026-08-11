@@ -11,6 +11,9 @@ export default mergeConfig(
       setupFiles: ['./src/test/setup.ts'],
       css: true,
       exclude: ['node_modules', 'dist'],
+      env: {
+      TZ: 'UTC',
+    },
     },
   })
 )
