@@ -26,6 +26,7 @@ export default function App() {
                         <Route path="/services" element={<ResidentPages.Services/>}/>
                         <Route path="/charges" element={<ResidentPages.Charges/>}/>
                         <Route path="/reservations" element={<ResidentPages.Reservations/>}/>
+                        <Route path="/announcements" element={<ResidentPages.Announcements/>}/>
                     </>
                 )
             case UserRole.EMPLOYEE:
