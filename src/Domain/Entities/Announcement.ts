@@ -3,7 +3,10 @@ export interface Announcement {
     title: string
     description?: string
     building_id?: number
+    status: string
+    published_at?: string
     created_at: string
+    updated_at?: string
     created_by?: {
         id: number
         firstName: string
