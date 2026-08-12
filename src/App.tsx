@@ -1,86 +1,85 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Navbar } from '@/View/components/layout/Navbar'
-import { Header } from '@/View/components/layout/Header'
-import { RootLayout } from '@/View/components/layout/RootLayout'
-import { Home } from '@/View/pages/common/Home'
-import { Login } from '@/View/pages/common/Login'
+import {BrowserRouter, Routes, Route, Navigate} from 'react-router-dom'
+import {Navbar} from '@/View/components/layout/Navbar'
+import {Header} from '@/View/components/layout/Header'
+import {RootLayout} from '@/View/components/layout/RootLayout'
+import {Home} from '@/View/pages/common/Home'
+import {Login} from '@/View/pages/common/Login'
 import {Register} from "@/View/pages/common/Register.tsx";
 import * as ResidentPages from '@/View/pages/resident'
 import * as EmployeePages from '@/View/pages/employee'
 import * as ManagerPages from '@/View/pages/manager'
-import { UserRole } from '@/Domain/Enums/UserRole'
-import { useAuth } from '@/View/hooks/useAuth'
-import type { UserRole as UserRoleType } from '@/Domain/Enums/UserRole'
+import {UserRole} from '@/Domain/Enums/UserRole'
+import {useAuth} from '@/View/hooks/useAuth'
+import type {UserRole as UserRoleType} from '@/Domain/Enums/UserRole'
 
 export default function App() {
-  const { user, isAuthenticated } = useAuth()
+    const {user, isAuthenticated} = useAuth()
 
-  const currentRole = (user?.role || 'resident') as UserRoleType
+    const currentRole = (user?.role || 'resident') as UserRoleType
 
-  const renderRoutes = () => {
-    switch (currentRole) {
-      case UserRole.RESIDENT:
-        return (
-          <>
-            <Route path="/dashboard" element={<ResidentPages.Dashboard />} />
-            <Route path="/services" element={<ResidentPages.Services />} />
-            <Route path="/charges" element={<ResidentPages.Charges />} />
-            <Route
-              path="/reservations"
-              element={<ResidentPages.Reservations />}
-            />
-          </>
-        )
-      case UserRole.EMPLOYEE:
-        return (
-          <>
-            <Route path="/dashboard" element={<EmployeePages.Dashboard />} />
-            <Route path="/tasks" element={<EmployeePages.Tasks />} />
-            <Route path="/history" element={<EmployeePages.History />} />
-          </>
-        )
-      case UserRole.MANAGER:
-        return (
-          <>
-            <Route path="/dashboard" element={<ManagerPages.Dashboard />} />
-            <Route path="/services" element={<ManagerPages.Services />} />
-          </>
-        )
-      default:
-        return null
+    const renderRoutes = () => {
+        switch (currentRole) {
+            case UserRole.RESIDENT:
+                return (
+                    <>
+                        <Route path="/dashboard" element={<ResidentPages.Dashboard/>}/>
+                        <Route path="/services" element={<ResidentPages.Services/>}/>
+                        <Route path="/charges" element={<ResidentPages.Charges/>}/>
+                        <Route path="/reservations" element={<ResidentPages.Reservations/>}/>
+                        <Route path="/announcements" element={<ResidentPages.Announcements/>}/>
+                    </>
+                )
+            case UserRole.EMPLOYEE:
+                return (
+                    <>
+                        <Route path="/dashboard" element={<EmployeePages.Dashboard/>}/>
+                        <Route path="/tasks" element={<EmployeePages.Tasks/>}/>
+                        <Route path="/history" element={<EmployeePages.History/>}/>
+                    </>
+                )
+            case UserRole.MANAGER:
+                return (
+                    <>
+                        <Route path="/dashboard" element={<ManagerPages.Dashboard/>}/>
+                        <Route path="/services" element={<ManagerPages.Services/>}/>
+                        <Route path="/announcements" element={<ManagerPages.Announcements/>}/>
+                    </>
+                )
+            default:
+                return null
+        }
     }
-  }
 
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/home" element={<Home />} />
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/login" element={<Login/>}/>
+                <Route path="/register" element={<Register/>}/>
+                <Route path="/home" element={<Home/>}/>
 
-        <Route
-          path="/*"
-          element={
-            isAuthenticated ? (
-              <RootLayout>
-                <Navbar role={currentRole} />
-                <div className="flex-1 w-full" dir="ltr">
-                  <Header role={currentRole} />
-                  <main>
-                    <Routes>
-                      <Route path="/" element={<Home />} />
-                      {renderRoutes()}
-                      <Route path="*" element={<Navigate to="/" replace />} />
-                    </Routes>
-                  </main>
-                </div>
-              </RootLayout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-      </Routes>
-    </BrowserRouter>
-  )
+                <Route
+                    path="/*"
+                    element={
+                        isAuthenticated ? (
+                            <RootLayout>
+                                <Navbar role={currentRole}/>
+                                <div className="flex-1 w-full" dir="ltr">
+                                    <Header role={currentRole}/>
+                                    <main>
+                                        <Routes>
+                                            <Route path="/" element={<Home/>}/>
+                                            {renderRoutes()}
+                                            <Route path="*" element={<Navigate to="/" replace/>}/>
+                                        </Routes>
+                                    </main>
+                                </div>
+                            </RootLayout>
+                        ) : (
+                            <Navigate to="/login" replace/>
+                        )
+                    }
+                />
+            </Routes>
+        </BrowserRouter>
+    )
 }
