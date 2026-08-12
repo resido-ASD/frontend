@@ -1,5 +1,5 @@
 import React from 'react'
-import { Calendar, Megaphone, User } from 'lucide-react'
+import { Calendar, ChevronRight, Megaphone, User } from 'lucide-react'
 import type { AnnouncementCardProps } from '@/Domain/Types/AnnouncementTypes'
 import { formatRequestDate } from '@/utils/formatters'
 
@@ -14,31 +14,22 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
     : null
 
   return (
-    <button
-      type="button"
-      onClick={() => onClick?.(announcement)}
-      className="w-full text-left bg-white/40 backdrop-blur-md rounded-2xl p-5 shadow-3d border border-white/50 hover:scale-[1.01] transition-all duration-200"
-    >
-      <div className="flex items-center gap-2 mb-2">
+    <div className="w-full bg-white/40 backdrop-blur-md rounded-2xl p-5 shadow-3d border border-white/50 hover:scale-[1.01] transition-all duration-200">
+      <div className="flex items-center gap-2 mb-3">
         <Megaphone size={16} className="text-slate-400 shrink-0" />
         <h3 className="text-base font-semibold text-slate-800 leading-tight">
           {announcement.title}
         </h3>
       </div>
 
-      {announcement.description && (
-        <p
-          className="text-sm text-slate-600 leading-relaxed mb-3"
-          style={{
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-          }}
-        >
-          {announcement.description}
-        </p>
-      )}
+      <button
+        type="button"
+        onClick={() => onClick?.(announcement)}
+        className="flex items-center gap-1 text-sm font-medium text-resident-main hover:gap-1.5 transition-all mb-3"
+      >
+        <span>More info</span>
+        <ChevronRight size={15} />
+      </button>
 
       <div className="flex items-center justify-between text-xs text-slate-500">
         <div className="flex items-center gap-1.5">
@@ -53,6 +44,6 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
           </div>
         )}
       </div>
-    </button>
+    </div>
   )
 }

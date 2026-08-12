@@ -18,7 +18,7 @@ export const AnnouncementDetailsModal: React.FC<AnnouncementDetailsModalProps> =
 
   const modalContent = (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
+      <div className="w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/70 relative">
         <button
           type="button"
           onClick={onClose}
@@ -47,25 +47,15 @@ export const AnnouncementDetailsModal: React.FC<AnnouncementDetailsModalProps> =
         </div>
 
         <div className="space-y-4">
-          <div className="p-3.5 rounded-2xl bg-white/60 border border-white/50 shadow-xs">
+          <div className="p-3.5 rounded-2xl bg-white/90 border border-white/70 shadow-xs">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
               <AlignLeft size={14} className="text-slate-500" />
               <span>Details</span>
             </div>
-            <p className="text-xs text-slate-700 leading-relaxed pl-6 whitespace-pre-wrap">
+            <p className="text-sm text-slate-700 leading-relaxed pl-6 whitespace-pre-wrap">
               {announcement.description || 'No additional description provided.'}
             </p>
           </div>
-        </div>
-
-        <div className="pt-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-slate-800 text-white font-semibold text-xs transition-all hover:bg-slate-700 active:scale-[0.98] shadow-3d"
-          >
-            Close
-          </button>
         </div>
       </div>
     </div>
