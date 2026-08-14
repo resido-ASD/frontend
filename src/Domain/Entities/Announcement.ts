@@ -1,0 +1,21 @@
+export interface Announcement {
+    id: number
+    title: string
+    description?: string
+    building_id?: number
+    status: string
+    published_at?: string
+    created_at: string
+    updated_at?: string
+    created_by?: {
+        id: number
+        firstName: string
+        lastName: string
+    }
+}
+
+export interface CreateAnnouncementDTO {
+    title: string
+    description?: string
+    created_at: string
+}

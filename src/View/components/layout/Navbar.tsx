@@ -1,4 +1,3 @@
-import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -7,6 +6,9 @@ import {
   History,
   Home,
   Receipt,
+  CalendarCheck,
+  Megaphone,
+  Bell
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 
@@ -41,6 +43,18 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             icon: Receipt,
             path: '/charges',
           },
+          {
+            id: 'reservations',
+            label: 'Reservations',
+            icon: CalendarCheck,
+            path: '/reservations',
+          },
+          {
+            id: 'announcements',
+            label: 'Announcements',
+            icon: Bell,
+            path: '/announcements',
+          },
         ]
       case UserRole.MANAGER:
         return [
@@ -55,6 +69,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             label: 'Services',
             icon: Wrench,
             path: '/services',
+          },
+          {
+            id: 'announcements',
+            label: 'Announcements',
+            icon: Megaphone,
+            path: '/announcements',
           },
         ]
       case UserRole.EMPLOYEE:

@@ -1,11 +1,14 @@
-import {Calendar, Building2, User, MapPin, Wallet, Loader2} from 'lucide-react'
+import {useState} from "react"
+import {Calendar, Building2, User, MapPin, Wallet, Loader2, FileCheck} from 'lucide-react'
 import {useAssignedServiceRequests} from "@/View/hooks/useAssignedServiceRequests"
 import {useUpdateStatus} from "@/View/hooks/useUpdateStatus"
+import {useSubmitTaskReport} from "@/View/hooks/useSubmitTaskReport"
 import {RequestStatus, statusConfig} from '@/Domain/Enums/ServiceRequestEnums'
 import {authService} from '@/Infrastructure/Services/AuthService'
 import {StatusBadge} from '@/View/components/common/StatusBadge'
 import {PaymentMethodBadge} from '@/View/components/common/PaymentMethodBadge'
 import {CustomSelect, SelectOption} from '@/View/components/common/CustomSelect'
+import {TaskReportModal} from '@/View/components/feature/serviceRequest/TaskReportModal'
 import {formatRequestDate, getUserFullName, formatBudget} from '@/utils/formatters'
 
 export const WorkerRequestsList: React.FC = () => {
@@ -13,6 +16,13 @@ export const WorkerRequestsList: React.FC = () => {
 
     const {requests, isLoading, error, refetch} = useAssignedServiceRequests(currentUser?.id)
     const {updateStatus, isUpdating} = useUpdateStatus()
+    const {submitReport, isSubmitting} = useSubmitTaskReport()
+
+    // Manage active modal state by holding the selected request ID
+    const [selectedRequestIdForReport, setSelectedRequestIdForReport] = useState<number | null>(null)
+
+    // Find active request selected for report modal
+    const selectedRequest = requests.find((req) => req.id === selectedRequestIdForReport)
 
     const handleStatusChange = async (requestId: number, newStatus: string) => {
         if (!newStatus) return
@@ -23,6 +33,17 @@ export const WorkerRequestsList: React.FC = () => {
         } catch (err) {
             console.warn("Status update handled with fallback refetch:", err)
             void refetch()
+        }
+    }
+
+    const handleReportSubmit = async (reportData: { finalCost: number; description?: string }) => {
+        if (selectedRequestIdForReport === null) return
+        try {
+            await submitReport(selectedRequestIdForReport, reportData)
+            alert('Task report submitted successfully.')
+            void refetch()
+        } catch (err: any) {
+            alert(err?.message || 'Failed to submit report.')
         }
     }
 
@@ -74,6 +95,10 @@ export const WorkerRequestsList: React.FC = () => {
                         const formattedDate = formatRequestDate(request.created_at)
                         const formattedBudget = formatBudget(request.budget)
                         const currentConfig = statusConfig[request.status] || {color: 'text-slate-700'}
+                        const isCompleted = request.status === RequestStatus.COMPLETED || request.status === 'completed'
+
+                        // Check if a report already exists on this request object
+                        const hasReport = Boolean((request as any)?.report)
 
                         return (
                             <div
@@ -122,21 +147,54 @@ export const WorkerRequestsList: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <CustomSelect
-                                    label="Update Status"
-                                    value={request.status}
-                                    options={statusOptions}
-                                    placeholder=""
-                                    valueColorClass={currentConfig.color}
-                                    disabled={isUpdating || request.status === 'completed' || request.status === 'cancelled'}
-                                    onChange={(val) => handleStatusChange(request.id, val)}
-                                />
+                                {/* Actions Container */}
+                                <div className="flex flex-wrap items-end gap-2.5 w-full md:w-auto">
+                                    <CustomSelect
+                                        label="Update Status"
+                                        value={request.status}
+                                        options={statusOptions}
+                                        placeholder=""
+                                        valueColorClass={currentConfig.color}
+                                        disabled={isUpdating || isCompleted || request.status === 'cancelled'}
+                                        onChange={(val) => handleStatusChange(request.id, val)}
+                                    />
 
+                                    {/* Submit / Edit Report Container */}
+                                    <div
+                                        className="flex flex-col gap-1 w-full sm:w-40 bg-white/30 p-2 rounded-xl border border-white/40 shadow-xs">
+                                        <label
+                                            className="text-[9px] font-bold text-slate-500 uppercase tracking-wider pl-0.5">
+                                            Task Report
+                                        </label>
+                                        <button
+                                            type="button"
+                                            disabled={!isCompleted}
+                                            onClick={() => setSelectedRequestIdForReport(request.id)}
+                                            className={`flex items-center justify-center gap-1.5 w-full py-1.5 px-2 text-xs rounded-lg font-semibold transition-all duration-150 outline-none ${
+                                                isCompleted
+                                                    ? 'bg-worker-main text-white hover:scale-[1.02] active:scale-[0.98] shadow-3d cursor-pointer'
+                                                    : 'bg-white/50 border border-slate-200/60 text-slate-400 cursor-not-allowed opacity-50'
+                                            }`}
+                                        >
+                                            <FileCheck size={14}/>
+                                            <span>{hasReport ? 'Edit Report' : 'Submit Report'}</span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         )
                     })}
                 </div>
             )}
+
+            {/* Modal for Report Submission / Editing */}
+            <TaskReportModal
+                isOpen={selectedRequestIdForReport !== null}
+                isSubmitting={isSubmitting}
+                initialData={(selectedRequest as any)?.report}
+                onClose={() => setSelectedRequestIdForReport(null)}
+                onSubmit={handleReportSubmit}
+            />
         </div>
     )
 }

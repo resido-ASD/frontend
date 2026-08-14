@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { User } from '@/Domain/Entities/User'
-import { formatRequestDate, getUserFullName, formatBudget } from './formatters'
+import {
+  formatRequestDate,
+  getUserFullName,
+  formatBudget,
+  formatTimeRange,
+} from './formatters'
 
 describe('formatRequestDate', () => {
   it('formats an ISO date string as a short US date', () => {
@@ -30,5 +35,13 @@ describe('formatBudget', () => {
 
   it('formats zero as "0"', () => {
     expect(formatBudget(0)).toBe('0')
+  })
+})
+
+describe('formatTimeRange', () => {
+  it('formats the date once with a start and end time', () => {
+    expect(
+      formatTimeRange('2026-08-10T09:00:00Z', '2026-08-10T10:30:00Z')
+    ).toBe('Aug 10, 2026 · 09:00 AM – 10:30 AM')
   })
 })

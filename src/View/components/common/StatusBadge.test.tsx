@@ -12,4 +12,17 @@ describe('StatusBadge', () => {
     render(<StatusBadge status="on_hold" />)
     expect(screen.getByText('on_hold')).toBeInTheDocument()
   })
+
+  it('uses a custom config map when provided', () => {
+    const customConfig = {
+      confirmed: {
+        label: 'Confirmed',
+        color: 'text-green-700',
+        bgColor: 'bg-green-100',
+      },
+    }
+
+    render(<StatusBadge status="confirmed" config={customConfig} />)
+    expect(screen.getByText('Confirmed')).toBeInTheDocument()
+  })
 })
