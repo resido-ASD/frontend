@@ -4,8 +4,15 @@ export interface RequestCardProps {
   request: ServiceRequest
 }
 
+export interface StatusColorConfig {
+  label: string
+  color: string
+  bgColor: string
+}
+
 export interface StatusBadgeProps {
   status: string
+  config?: Record<string, StatusColorConfig>
 }
 
 export interface PaymentMethodBadgeProps {
