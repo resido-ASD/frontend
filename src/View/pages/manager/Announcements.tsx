@@ -1,12 +1,21 @@
 import {CreateAnnouncementForm} from '@/View/components/feature/announcement/CreateAnnouncementForm'
 import {useCreateAnnouncement} from '@/View/hooks/useCreateAnnouncement'
+import {AnnouncementCard} from '@/View/components/feature/announcement/AnnouncementCard.tsx'
+import type {Announcement} from '@/Domain/Entities/Announcement'
+import {AnnouncementDetailsModal} from "@/View/components/feature/announcement/AnnouncementDetailsModal.tsx";
+import {useAnnouncements} from '@/View/hooks/useAnnouncements.ts'
+import {Loader2, Megaphone} from 'lucide-react'
+import {useState} from "react";
 
 export function Announcements() {
-    const {submitAnnouncement, isSubmitting, error} = useCreateAnnouncement()
+    const {submitAnnouncement, isSubmitting, error: createError} = useCreateAnnouncement()
+    const {announcements, isLoading, error: fetchError, refetch} = useAnnouncements()
+    const [selectedAnnouncement, setselectedAnnouncement] = useState<Announcement | null>(null)
 
     const handleCreateAnnouncement = async (data: { title: string; description: string }) => {
         try {
             await submitAnnouncement(data)
+            await refetch()
         } catch (err) {
             console.error('Error publishing announcement:', err)
         }
@@ -19,27 +28,60 @@ export function Announcements() {
                     Building Announcements
                 </h1>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
                     <aside className="lg:col-span-1">
                         <CreateAnnouncementForm
                             onSubmitAnnouncement={handleCreateAnnouncement}
                             isSubmitting={isSubmitting}
                         />
 
-                        {error && (
+                        {(createError || fetchError) && (
                             <div
                                 className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-600 font-medium">
-                                {error}
+                                {createError || fetchError}
                             </div>
                         )}
                     </aside>
 
                     {/* Announcements List Section */}
                     <main className="lg:col-span-2 space-y-4">
-                        {/* Todo: add announcements list component */}
+                        {isLoading ? (
+                            <div
+                                className="bg-white/40 backdrop-blur-md rounded-2xl md:rounded-3xl p-8 shadow-3d border border-white/50 flex items-center justify-center gap-2 text-slate-500 text-sm">
+                                <Loader2 size={18} className="animate-spin"/>
+                                <span>Loading announcements...</span>
+                            </div>
+                        ) : announcements.length === 0 ? (
+                            <div
+                                className="bg-white/40 backdrop-blur-md rounded-2xl md:rounded-3xl p-8 shadow-3d border border-white/50 text-center">
+                                <Megaphone className="mx-auto text-slate-400 mb-3" size={36}/>
+                                <p className="text-sm font-semibold text-slate-700">
+                                    No announcements published yet.
+                                </p>
+                                <p className="text-xs text-slate-500 mt-1">
+                                    Use the form to post your first building announcement.
+                                </p>
+                            </div>
+                        ) : (
+                            announcements.map((item) => (
+                                <AnnouncementCard
+                                    key={item.id}
+                                    announcement={item as any}
+                                    showSender={false}
+                                    onClick={setselectedAnnouncement}
+                                />
+                            ))
+                        )}
                     </main>
                 </div>
             </div>
+            {/* Announcement Detail Pop Up */}
+            <AnnouncementDetailsModal
+                isOpen={selectedAnnouncement !== null}
+                onClose={() => setselectedAnnouncement(null)}
+                announcement={selectedAnnouncement}
+                showSender={false}
+            />
         </div>
     )
 }
