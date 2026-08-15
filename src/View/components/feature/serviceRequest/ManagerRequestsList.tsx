@@ -168,9 +168,10 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
 
                     const currentStatusConfig = statusConfig[request.status] || {color: 'text-slate-700'}
                     const isCompleted = request.status === RequestStatus.COMPLETED || request.status === 'completed'
+                    const isAlreadyPaid = Boolean(request.payment_method)
                     const isSettled = Boolean(settledMethods[request.id])
                     const isConflicted = conflictedRequestIds.has(request.id)
-                    const isPaymentDisabled = !isCompleted || isSettled || isConflicted
+                    const isPaymentDisabled = !isCompleted || isAlreadyPaid || isSettled || isConflicted
 
                     return (
                         <div
