@@ -3,9 +3,12 @@ import {render, screen, fireEvent} from '@testing-library/react'
 import '@testing-library/jest-dom'
 import {RequestStatus, PaymentMethod} from '@/Domain/Enums/ServiceRequestEnums'
 
-const {assignAndAcceptMock, updateStatusMock} = vi.hoisted(() => ({
+const {assignAndAcceptMock, updateStatusMock, fetchWorkReportMock, fetchPreviewMock, confirmSettlementMock} = vi.hoisted(() => ({
     assignAndAcceptMock: vi.fn(),
     updateStatusMock: vi.fn(),
+    fetchWorkReportMock: vi.fn(),
+    fetchPreviewMock: vi.fn(),
+    confirmSettlementMock: vi.fn(),
 }))
 
 vi.mock('@/View/hooks/useAssignWorker', () => ({
@@ -19,6 +22,31 @@ vi.mock('@/View/hooks/useUpdateStatus', () => ({
     useUpdateStatus: () => ({
         updateStatus: updateStatusMock,
         isUpdating: false,
+    }),
+}))
+
+vi.mock('@/View/hooks/useWorkReport', () => ({
+    useWorkReport: () => ({
+        report: null,
+        isLoading: false,
+        error: null,
+        fetchReport: fetchWorkReportMock,
+        reset: vi.fn(),
+    }),
+}))
+
+vi.mock('@/View/hooks/useSettlement', () => ({
+    useSettlement: () => ({
+        preview: null,
+        isPreviewing: false,
+        previewError: null,
+        previewErrorStatus: undefined,
+        isSettling: false,
+        settleError: null,
+        settleErrorStatus: undefined,
+        fetchPreview: fetchPreviewMock,
+        confirmSettlement: confirmSettlementMock,
+        reset: vi.fn(),
     }),
 }))
 
