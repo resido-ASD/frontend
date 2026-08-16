@@ -71,6 +71,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             path: '/services',
           },
           {
+            id: 'reservations',
+            label: 'Reservations',
+            icon: CalendarCheck,
+            path: '/reservations',
+          },
+          {
             id: 'announcements',
             label: 'Announcements',
             icon: Megaphone,

@@ -1,9 +1,11 @@
 import {createPortal} from 'react-dom'
-import {X, Wallet, AlignLeft, CheckCircle2} from 'lucide-react'
+import {X, Wallet, AlignLeft, CheckCircle2, Loader2} from 'lucide-react'
 import {formatBudget} from '@/utils/formatters'
 
 interface ViewTaskReportModalProps {
     isOpen: boolean
+    isLoading?: boolean
+    error?: string | null
     onClose: () => void
     reportData?: {
         finalCost: number
@@ -14,6 +16,8 @@ interface ViewTaskReportModalProps {
 
 export const ViewTaskReportModal: React.FC<ViewTaskReportModalProps> = ({
                                                                             isOpen,
+                                                                            isLoading = false,
+                                                                            error = null,
                                                                             onClose,
                                                                             reportData,
                                                                         }) => {
@@ -28,7 +32,6 @@ export const ViewTaskReportModal: React.FC<ViewTaskReportModalProps> = ({
             className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
             <div
                 className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
-                {/* Close Button */}
                 <button
                     type="button"
                     onClick={onClose}
@@ -37,7 +40,6 @@ export const ViewTaskReportModal: React.FC<ViewTaskReportModalProps> = ({
                     <X size={20}/>
                 </button>
 
-                {/* Modal Header */}
                 <div className="text-center mb-6">
                     <div
                         className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 mb-2">
@@ -47,32 +49,43 @@ export const ViewTaskReportModal: React.FC<ViewTaskReportModalProps> = ({
                     <p className="text-xs text-slate-500 mt-1">Review completed job details</p>
                 </div>
 
-                {/* Content */}
-                <div className="space-y-4">
-                    {/* Final Cost Field */}
-                    <div className="p-3.5 rounded-2xl bg-white/60 border border-white/50 shadow-xs">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                            <Wallet size={14} className="text-emerald-600"/>
-                            <span>Submitted Final Cost</span>
+                {isLoading && (
+                    <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500">
+                        <Loader2 size={16} className="animate-spin"/>
+                        Loading report...
+                    </div>
+                )}
+
+                {!isLoading && error && (
+                    <div className="p-3.5 rounded-2xl bg-red-50/80 border border-red-200 text-red-600 text-xs text-center">
+                        {error}
+                    </div>
+                )}
+
+                {!isLoading && !error && (
+                    <div className="space-y-4">
+                        <div className="p-3.5 rounded-2xl bg-white/60 border border-white/50 shadow-xs">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
+                                <Wallet size={14} className="text-emerald-600"/>
+                                <span>Submitted Final Cost</span>
+                            </div>
+                            <div className="text-base font-bold text-slate-800 pl-6">
+                                {formattedCost}
+                            </div>
                         </div>
-                        <div className="text-base font-bold text-slate-800 pl-6">
-                            {formattedCost}
+
+                        <div className="p-3.5 rounded-2xl bg-white/60 border border-white/50 shadow-xs">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
+                                <AlignLeft size={14} className="text-slate-500"/>
+                                <span>Worker Remarks</span>
+                            </div>
+                            <p className="text-xs text-slate-700 leading-relaxed pl-6 whitespace-pre-wrap">
+                                {reportData?.description || 'No additional description provided.'}
+                            </p>
                         </div>
                     </div>
+                )}
 
-                    {/* Description Field */}
-                    <div className="p-3.5 rounded-2xl bg-white/60 border border-white/50 shadow-xs">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                            <AlignLeft size={14} className="text-slate-500"/>
-                            <span>Worker Remarks</span>
-                        </div>
-                        <p className="text-xs text-slate-700 leading-relaxed pl-6 whitespace-pre-wrap">
-                            {reportData?.description || 'No additional description provided.'}
-                        </p>
-                    </div>
-                </div>
-
-                {/* Actions */}
                 <div className="pt-6">
                     <button
                         type="button"

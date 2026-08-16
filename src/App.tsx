@@ -42,6 +42,7 @@ export default function App() {
                     <>
                         <Route path="/dashboard" element={<ManagerPages.Dashboard/>}/>
                         <Route path="/services" element={<ManagerPages.Services/>}/>
+                        <Route path="/reservations" element={<ManagerPages.Reservations/>}/>
                         <Route path="/announcements" element={<ManagerPages.Announcements/>}/>
                     </>
                 )

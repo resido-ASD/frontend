@@ -35,3 +35,23 @@ export const formatTimeRange = (startTime: string, endTime: string): string => {
 
   return `${datePart} · ${startTimePart} – ${endTimePart}`
 }
+
+export const formatPercent = (
+  value: number | null | undefined
+): string => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '—'
+  }
+
+  return `${Math.round(value)}%`
+}
+
+export const formatMinutes = (minutes: number): string => {
+  const rounded = Math.round(minutes)
+  const hours = Math.floor(rounded / 60)
+  const remainder = rounded % 60
+
+  if (hours === 0) return `${remainder}m`
+
+  return remainder === 0 ? `${hours}h` : `${hours}h ${remainder}m`
+}
