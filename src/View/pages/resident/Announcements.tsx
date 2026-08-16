@@ -75,7 +75,7 @@ export function ResidentAnnouncements() {
         isOpen={selectedAnnouncement !== null}
         onClose={() => setSelectedAnnouncement(null)}
         announcement={selectedAnnouncement}
-        showSender
+        role={UserRole.RESIDENT}
       />
     </div>
   )

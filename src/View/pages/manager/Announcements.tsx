@@ -6,6 +6,7 @@ import {AnnouncementDetailsModal} from "@/View/components/feature/announcement/A
 import {useAnnouncements} from '@/View/hooks/useAnnouncements.ts'
 import {Loader2, Megaphone} from 'lucide-react'
 import {useState} from "react";
+import {UserRole} from "@/Domain/Enums/UserRole.ts";
 
 export function Announcements() {
     const {submitAnnouncement, isSubmitting, error: createError} = useCreateAnnouncement()
@@ -67,7 +68,7 @@ export function Announcements() {
                                 <AnnouncementCard
                                     key={item.id}
                                     announcement={item as any}
-                                    showSender={false}
+                                    role={UserRole.MANAGER}
                                     onClick={setselectedAnnouncement}
                                 />
                             ))
@@ -80,7 +81,7 @@ export function Announcements() {
                 isOpen={selectedAnnouncement !== null}
                 onClose={() => setselectedAnnouncement(null)}
                 announcement={selectedAnnouncement}
-                showSender={false}
+                role={UserRole.MANAGER}
             />
         </div>
     )

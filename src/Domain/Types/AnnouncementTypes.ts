@@ -13,5 +13,5 @@ export interface AnnouncementDetailsModalProps {
   isOpen: boolean
   onClose: () => void
   announcement: Announcement | null
-  showSender?: boolean
+  role?: UserRole | string
 }
