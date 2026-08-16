@@ -5,6 +5,8 @@ import {
   getUserFullName,
   formatBudget,
   formatTimeRange,
+  formatPercent,
+  formatMinutes,
 } from './formatters'
 
 describe('formatRequestDate', () => {
@@ -43,5 +45,27 @@ describe('formatTimeRange', () => {
     expect(
       formatTimeRange('2026-08-10T09:00:00Z', '2026-08-10T10:30:00Z')
     ).toBe('Aug 10, 2026 · 09:00 AM – 10:30 AM')
+  })
+})
+
+describe('formatPercent', () => {
+  it('rounds the value and appends a percent sign', () => {
+    expect(formatPercent(50)).toBe('50%')
+    expect(formatPercent(33.33)).toBe('33%')
+    expect(formatPercent(0)).toBe('0%')
+  })
+
+  it('returns an em dash for missing values', () => {
+    expect(formatPercent(null)).toBe('—')
+    expect(formatPercent(undefined)).toBe('—')
+  })
+})
+
+describe('formatMinutes', () => {
+  it('formats minute counts as hours and minutes', () => {
+    expect(formatMinutes(90)).toBe('1h 30m')
+    expect(formatMinutes(60)).toBe('1h')
+    expect(formatMinutes(30)).toBe('30m')
+    expect(formatMinutes(0)).toBe('0m')
   })
 })

@@ -38,3 +38,25 @@ body {
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .stat-accent-emerald {
+    @apply bg-emerald-500/10 text-emerald-600;
+  }
+
+  .stat-accent-red {
+    @apply bg-red-500/10 text-red-600;
+  }
+
+  .stat-accent-blue {
+    @apply bg-blue-500/10 text-blue-600;
+  }
+
+  .stat-accent-amber {
+    @apply bg-amber-500/10 text-amber-600;
+  }
+
+  .stat-accent-slate {
+    @apply bg-slate-500/10 text-slate-600;
+  }
+}
