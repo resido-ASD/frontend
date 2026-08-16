@@ -12,3 +12,16 @@ export interface AmenitySessionAvailability {
   start_time: string
   end_time: string
 }
+
+export interface ManagedAmenitySession {
+  id: number
+  amenity_id: number
+  amenity_name: string
+  building_id: number
+  building_name: string
+  start_time: string
+  end_time: string
+  status: string
+  created_at: string
+  updated_at: string
+}
