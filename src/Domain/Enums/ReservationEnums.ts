@@ -21,3 +21,16 @@ export const reservationStatusConfig: Record<string, { label: string; color: str
     bgColor: 'bg-red-100',
   },
 }
+
+export const sessionStatusConfig: Record<string, { label: string; color: string; bgColor: string }> = {
+  active: {
+    label: 'Active',
+    color: 'text-green-700',
+    bgColor: 'bg-green-100',
+  },
+  inactive: {
+    label: 'Inactive',
+    color: 'text-slate-600',
+    bgColor: 'bg-slate-100',
+  },
+}
