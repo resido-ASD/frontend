@@ -49,7 +49,7 @@ export const DeleteAnnouncementModal: React.FC<DeleteAnnouncementModalProps> = (
 
                 {/* Actions */}
                 <div className="flex items-center gap-3">
-                    {/* Cancel Button (Dark Style like Close button) */}
+                    {/* Cancel Button */}
                     <button
                         type="button"
                         onClick={onClose}
@@ -59,7 +59,7 @@ export const DeleteAnnouncementModal: React.FC<DeleteAnnouncementModalProps> = (
                         Cancel
                     </button>
 
-                    {/* Dark Red Delete Button */}
+                    {/* Delete Button */}
                     <button
                         type="button"
                         onClick={onConfirm}

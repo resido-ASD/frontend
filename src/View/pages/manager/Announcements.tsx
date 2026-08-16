@@ -8,13 +8,16 @@ import {Loader2, Megaphone} from 'lucide-react'
 import {useState} from "react";
 import {UserRole} from "@/Domain/Enums/UserRole.ts";
 import {DeleteAnnouncementModal} from "@/View/components/feature/announcement/DeleteAnnouncementModal.tsx";
+import {EditAnnouncementModal} from "@/View/components/feature/announcement/EditAnnouncementModalProps.tsx";
 
 export function Announcements() {
     const {submitAnnouncement, isSubmitting, error: createError} = useCreateAnnouncement()
     const {announcements, isLoading, error: fetchError, refetch} = useAnnouncements()
     const [selectedAnnouncement, setselectedAnnouncement] = useState<Announcement | null>(null)
-    const[deletingAnnouncement, setDeletingAnnouncement] = useState<Announcement | null>(null)
+    const [deletingAnnouncement, setDeletingAnnouncement] = useState<Announcement | null>(null)
+    const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null)
     const [isDeleting, setIsDeleting] = useState(false)
+    const [isUpdating, setIsUpdating] = useState(false)
 
     const handleCreateAnnouncement = async (data: { title: string; description: string }) => {
         try {
@@ -37,6 +40,22 @@ export function Announcements() {
             console.error('Failed to delete announcement:', err)
         } finally {
             setIsDeleting(false)
+        }
+    }
+
+    const handleUpdateAnnouncement = async (data: {title: string; description: string}) => {
+        if (!editingAnnouncement) return
+
+        setIsUpdating(true)
+        try {
+            //TODO: connect to backend api endpoint later
+            console.log('Updating announcement ID:', editingAnnouncement.id)
+            setEditingAnnouncement(null)
+            void refetch()
+        } catch (err) {
+            console.error('Failed to update announcement:', err)
+        } finally {
+            setIsUpdating(false)
         }
     }
 
@@ -89,6 +108,7 @@ export function Announcements() {
                                     role={UserRole.MANAGER}
                                     onClick={setselectedAnnouncement}
                                     onDelete={(item) => setDeletingAnnouncement(item)}
+                                    onEdit={(item) => setEditingAnnouncement(item)}
                                 />
                             ))
                         )}
@@ -108,6 +128,14 @@ export function Announcements() {
                 onClose={() => setDeletingAnnouncement(null)}
                 onConfirm={handleDeleteConfirm}
                 isDeleting={isDeleting}
+            />
+            {/* Announcement Edit Pop Up */}
+            <EditAnnouncementModal
+                isOpen={editingAnnouncement !== null}
+                onClose={() => setEditingAnnouncement(null)}
+                announcement={editingAnnouncement}
+                onUpdateAnnouncement={handleUpdateAnnouncement}
+                isSubmitting={isUpdating}
             />
         </div>
     )
