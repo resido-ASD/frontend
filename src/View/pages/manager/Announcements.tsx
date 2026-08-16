@@ -8,7 +8,7 @@ import {Loader2, Megaphone} from 'lucide-react'
 import {useState} from "react";
 import {UserRole} from "@/Domain/Enums/UserRole.ts";
 import {DeleteAnnouncementModal} from "@/View/components/feature/announcement/DeleteAnnouncementModal.tsx";
-import {EditAnnouncementModal} from "@/View/components/feature/announcement/EditAnnouncementModalProps.tsx";
+import {EditAnnouncementModal} from "@/components/feature/announcement/EditAnnouncementModal.tsx";
 
 export function Announcements() {
     const {submitAnnouncement, isSubmitting, error: createError} = useCreateAnnouncement()
@@ -49,7 +49,7 @@ export function Announcements() {
         setIsUpdating(true)
         try {
             //TODO: connect to backend api endpoint later
-            console.log('Updating announcement ID:', editingAnnouncement.id)
+            console.log('Updating announcement ID:', editingAnnouncement.id, 'to', data)
             setEditingAnnouncement(null)
             void refetch()
         } catch (err) {

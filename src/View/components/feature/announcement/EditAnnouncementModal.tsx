@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom'
 import {X, Edit2, Loader2, Save} from 'lucide-react'
 import type {Announcement} from '@/Domain/Entities/Announcement'
 
-interface EditAnnouncementModalProps {
+interface EditAnnouncementModal {
     isOpen: boolean
     onClose: () => void
     announcement: Announcement | null
@@ -11,7 +11,7 @@ interface EditAnnouncementModalProps {
     isSubmitting?: boolean
 }
 
-export const EditAnnouncementModal: React.FC<EditAnnouncementModalProps> = ({
+export const EditAnnouncementModal: React.FC<EditAnnouncementModal> = ({
                                                                                 isOpen,
                                                                                 onClose,
                                                                                 announcement,
