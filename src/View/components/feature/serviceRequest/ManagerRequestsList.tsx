@@ -1,10 +1,15 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {Calendar, Building2, User, MapPin, FileSearch} from 'lucide-react'
 import {useAssignWorker} from "@/View/hooks/useAssignWorker"
 import {useUpdateStatus} from "@/View/hooks/useUpdateStatus"
+import {useWorkReport} from "@/View/hooks/useWorkReport"
+import {useSettlement} from "@/View/hooks/useSettlement"
+import {useToast} from "@/View/hooks/useToast"
 import {StatusBadge} from '@/View/components/common/StatusBadge'
 import {CustomSelect, SelectOption} from '@/View/components/common/CustomSelect'
+import {ToastStack} from '@/View/components/common/Toast'
 import {ViewTaskReportModal} from '@/View/components/feature/serviceRequest/ViewTaskReportModal'
+import {SettlementModal} from '@/View/components/feature/serviceRequest/SettlementModal'
 import type {ServiceRequest} from '@/Domain/Entities/ServiceRequest'
 import {
     PaymentMethod,
@@ -22,41 +27,57 @@ interface ManagerRequestsProps {
     requests: ServiceRequest[]
     workers: Worker[]
     onRefresh: () => void
-    onUpdatePaymentMethod?: (requestId: number, method: string) => Promise<void>
 }
 
 export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                                                         requests,
                                                                         workers,
-                                                                        onRefresh,
-                                                                        onUpdatePaymentMethod
+                                                                        onRefresh
                                                                     }) => {
     const {assignAndAccept, isAssigning} = useAssignWorker()
     const {updateStatus, isUpdating} = useUpdateStatus()
+    const {toasts, showToast, dismissToast} = useToast()
 
-    // Manage active report modal state for manager
     const [selectedRequestIdForReport, setSelectedRequestIdForReport] = useState<number | null>(null)
+    const viewReport = useWorkReport()
 
-    // Find currently selected request
-    const selectedRequest = requests.find((req) => req.id === selectedRequestIdForReport)
+    const [settlementTarget, setSettlementTarget] = useState<{ requestId: number; paymentMethod: string } | null>(null)
+    const settlementReport = useWorkReport()
+    const settlement = useSettlement()
+    const [settledMethods, setSettledMethods] = useState<Record<number, string>>({})
+    const [conflictedRequestIds, setConflictedRequestIds] = useState<Set<number>>(new Set())
 
-    // test mock data for now
-    // TODO: change when connecting to backend
-    const mockReportData = {
-        finalCost: 280000,
-        description: 'Completed all required service work and verified setup.',
-        submittedAt: '2026-08-10'
-    }
+    const settlementRequest = requests.find((req) => req.id === settlementTarget?.requestId) || null
+
+    useEffect(() => {
+        if (selectedRequestIdForReport === null) return
+        viewReport.fetchReport(selectedRequestIdForReport)
+    }, [selectedRequestIdForReport])
+
+    useEffect(() => {
+        if (!settlementTarget) return
+        settlementReport.fetchReport(settlementTarget.requestId)
+    }, [settlementTarget])
+
+    useEffect(() => {
+        if (!settlementTarget || !settlementReport.report) return
+        settlement
+            .fetchPreview(settlementTarget.requestId, settlementReport.report.amount, settlementTarget.paymentMethod)
+            .then((result) => {
+                if (!result && settlement.previewErrorStatus === 409) {
+                    setConflictedRequestIds((prev) => new Set(prev).add(settlementTarget.requestId))
+                }
+            })
+    }, [settlementTarget, settlementReport.report])
 
     const handleWorkerChange = async (requestId: number, workerIdStr: string) => {
         if (!workerIdStr) return
         try {
             await assignAndAccept(requestId, Number(workerIdStr))
-            alert('Worker assigned successfully.')
+            showToast('success', 'Worker assigned successfully.')
             onRefresh()
         } catch (err) {
-            console.error("Assign error:", err)
-            alert('An error occurred while assigning worker.')
+            showToast('error', 'An error occurred while assigning worker.')
         }
     }
 
@@ -64,23 +85,46 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
         if (!newStatus) return
         try {
             await updateStatus(requestId, newStatus)
-            alert('Request status updated successfully.')
+            showToast('success', 'Request status updated successfully.')
             onRefresh()
         } catch (err) {
-            console.warn("Status update fallback triggered:", err)
+            showToast('warning', 'Could not confirm the status update, refreshing the list.')
             onRefresh()
         }
     }
 
-    const handlePaymentChange = async (requestId: number, method: string) => {
-        if (!method || !onUpdatePaymentMethod) return
+    const openSettlementModal = (requestId: number, method: string) => {
+        if (!method) return
+        setSettlementTarget({requestId, paymentMethod: method})
+    }
+
+    const closeSettlementModal = () => {
+        setSettlementTarget(null)
+        settlement.reset()
+        settlementReport.reset()
+    }
+
+    const handleConfirmSettlement = async () => {
+        if (!settlementTarget || !settlementReport.report) return
+
         try {
-            await onUpdatePaymentMethod(requestId, method)
-            alert('Payment method set successfully.')
+            await settlement.confirmSettlement(
+                settlementTarget.requestId,
+                settlementReport.report.amount,
+                settlementTarget.paymentMethod
+            )
+            setSettledMethods((prev) => ({
+                ...prev,
+                [settlementTarget.requestId]: settlementTarget.paymentMethod,
+            }))
+            showToast('success', 'Service request settled successfully.')
+            closeSettlementModal()
             onRefresh()
         } catch (err) {
-            console.error("Payment method error:", err)
-            alert('Failed to set payment method.')
+            if (settlement.settleErrorStatus === 409) {
+                setConflictedRequestIds((prev) => new Set(prev).add(settlementTarget.requestId))
+            }
+            showToast('error', settlement.settleError || 'Failed to settle this service request.')
         }
     }
 
@@ -100,7 +144,6 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
 
     return (
         <div className="space-y-4 p-4 font-sans antialiased max-w-6xl mx-auto">
-            {/* Header */}
             <div className="flex justify-between items-center mb-6 border-b border-white/20 pb-3">
                 <h3 className="text-xl font-bold text-slate-800 tracking-tight">Building Service Requests</h3>
                 <span
@@ -125,14 +168,16 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
 
                     const currentStatusConfig = statusConfig[request.status] || {color: 'text-slate-700'}
                     const isCompleted = request.status === RequestStatus.COMPLETED || request.status === 'completed'
-                    const isPaymentDisabled = !isCompleted || Boolean(request.payment_method)
+                    const isAlreadyPaid = Boolean(request.payment_method)
+                    const isSettled = Boolean(settledMethods[request.id])
+                    const isConflicted = conflictedRequestIds.has(request.id)
+                    const isPaymentDisabled = !isCompleted || isAlreadyPaid || isSettled || isConflicted
 
                     return (
                         <div
                             key={request.id}
                             className="bg-white/40 backdrop-blur-md rounded-2xl p-4 shadow-3d border border-white/50 hover:scale-[1.002] transition-all duration-200 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4"
                         >
-                            {/* Request details */}
                             <div className="flex-1 space-y-2 w-full">
                                 <div
                                     className="flex items-start justify-between md:justify-start md:items-center gap-3">
@@ -169,10 +214,8 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                 </div>
                             </div>
 
-                            {/* Actions container */}
                             <div
                                 className="flex flex-wrap items-center gap-2 w-full xl:w-auto pt-2 xl:pt-0 border-t xl:border-t-0 border-white/20">
-                                {/* 1. Staff Assignment */}
                                 <CustomSelect
                                     label="Assign Staff"
                                     value={request.assigned_worker?.id || ''}
@@ -182,7 +225,6 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     onChange={(val) => handleWorkerChange(request.id, val)}
                                 />
 
-                                {/* 2. Status Update */}
                                 <CustomSelect
                                     label="Update Status"
                                     value={request.status}
@@ -193,17 +235,17 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     onChange={(val) => handleStatusChange(request.id, val)}
                                 />
 
-                                {/* 3. Payment Method */}
                                 <CustomSelect
                                     label="Payment Method"
-                                    value={request.payment_method || ''}
+                                    value={settledMethods[request.id] || ''}
                                     options={paymentOptions}
-                                    placeholder={isCompleted ? "Select..." : "Pending"}
+                                    placeholder={
+                                        isConflicted ? 'Already settled' : isCompleted ? 'Select...' : 'Pending'
+                                    }
                                     disabled={isPaymentDisabled}
-                                    onChange={(val) => handlePaymentChange(request.id, val)}
+                                    onChange={(val) => openSettlementModal(request.id, val)}
                                 />
 
-                                {/* 4. View Report Button Container */}
                                 <div
                                     className="flex flex-col gap-1 w-full sm:w-36 bg-white/30 p-2 rounded-xl border border-white/40 shadow-xs">
                                     <label
@@ -230,12 +272,42 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                 })}
             </div>
 
-            {/* Manager Read-Only View Report Modal */}
             <ViewTaskReportModal
                 isOpen={selectedRequestIdForReport !== null}
-                onClose={() => setSelectedRequestIdForReport(null)}
-                reportData={(selectedRequest as any)?.report || mockReportData}
+                isLoading={viewReport.isLoading}
+                error={viewReport.error}
+                onClose={() => {
+                    setSelectedRequestIdForReport(null)
+                    viewReport.reset()
+                }}
+                reportData={
+                    viewReport.report
+                        ? {
+                            finalCost: viewReport.report.amount,
+                            description: viewReport.report.description,
+                            submittedAt: viewReport.report.submittedAt,
+                        }
+                        : null
+                }
             />
+
+            <SettlementModal
+                isOpen={settlementTarget !== null}
+                request={settlementRequest}
+                paymentMethod={settlementTarget?.paymentMethod || ''}
+                report={settlementReport.report}
+                isLoadingReport={settlementReport.isLoading}
+                reportError={settlementReport.error}
+                preview={settlement.preview}
+                isPreviewing={settlement.isPreviewing}
+                previewError={settlement.previewError}
+                isSettling={settlement.isSettling}
+                settleError={settlement.settleError}
+                onClose={closeSettlementModal}
+                onConfirm={handleConfirmSettlement}
+            />
+
+            <ToastStack toasts={toasts} onDismiss={dismissToast}/>
         </div>
     )
 }

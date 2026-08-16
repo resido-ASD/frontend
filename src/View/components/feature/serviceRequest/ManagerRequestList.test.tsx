@@ -41,13 +41,11 @@ const mockRequest: any = {
 
 describe('ManagerRequestsList', () => {
     const mockOnRefresh = vi.fn()
-    const mockOnUpdatePaymentMethod = vi.fn()
 
     beforeEach(() => {
         assignAndAcceptMock.mockReset()
         updateStatusMock.mockReset()
         mockOnRefresh.mockReset()
-        mockOnUpdatePaymentMethod.mockReset()
     })
 
     it('renders service request details accurately', () => {
@@ -87,7 +85,6 @@ it('disables Payment Method select when task is not completed', () => {
                 requests={[completedRequest]}
                 workers={mockWorkers}
                 onRefresh={mockOnRefresh}
-                onUpdatePaymentMethod={mockOnUpdatePaymentMethod}
             />
         )
 

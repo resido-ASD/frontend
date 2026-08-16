@@ -1,5 +1,6 @@
 interface ApiErrorLike {
   response?: {
+    status?: number
     data?: {
       detail?: unknown
     }
@@ -22,4 +23,9 @@ export const getApiErrorMessage = (
   }
 
   return fallback
+}
+
+export const getApiErrorStatus = (error: unknown): number | undefined => {
+  const apiError = error as ApiErrorLike
+  return apiError?.response?.status
 }
