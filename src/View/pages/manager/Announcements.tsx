@@ -7,11 +7,14 @@ import {useAnnouncements} from '@/View/hooks/useAnnouncements.ts'
 import {Loader2, Megaphone} from 'lucide-react'
 import {useState} from "react";
 import {UserRole} from "@/Domain/Enums/UserRole.ts";
+import {DeleteAnnouncementModal} from "@/View/components/feature/announcement/DeleteAnnouncementModal.tsx";
 
 export function Announcements() {
     const {submitAnnouncement, isSubmitting, error: createError} = useCreateAnnouncement()
     const {announcements, isLoading, error: fetchError, refetch} = useAnnouncements()
     const [selectedAnnouncement, setselectedAnnouncement] = useState<Announcement | null>(null)
+    const[deletingAnnouncement, setDeletingAnnouncement] = useState<Announcement | null>(null)
+    const [isDeleting, setIsDeleting] = useState(false)
 
     const handleCreateAnnouncement = async (data: { title: string; description: string }) => {
         try {
@@ -19,6 +22,21 @@ export function Announcements() {
             await refetch()
         } catch (err) {
             console.error('Error publishing announcement:', err)
+        }
+    }
+
+    const handleDeleteConfirm = async () => {
+        if (!deletingAnnouncement) return
+
+        setIsDeleting(true)
+        try {
+            //TODO: connect to backend api endpoint later
+            console.log('Deleting announcement ID:', deletingAnnouncement.id)
+            setDeletingAnnouncement(null)
+        } catch (err) {
+            console.error('Failed to delete announcement:', err)
+        } finally {
+            setIsDeleting(false)
         }
     }
 
@@ -70,6 +88,7 @@ export function Announcements() {
                                     announcement={item as any}
                                     role={UserRole.MANAGER}
                                     onClick={setselectedAnnouncement}
+                                    onDelete={(item) => setDeletingAnnouncement(item)}
                                 />
                             ))
                         )}
@@ -82,6 +101,13 @@ export function Announcements() {
                 onClose={() => setselectedAnnouncement(null)}
                 announcement={selectedAnnouncement}
                 role={UserRole.MANAGER}
+            />
+            {/* Announcement Delete Pop Up */}
+            <DeleteAnnouncementModal
+                isOpen={deletingAnnouncement !== null}
+                onClose={() => setDeletingAnnouncement(null)}
+                onConfirm={handleDeleteConfirm}
+                isDeleting={isDeleting}
             />
         </div>
     )
