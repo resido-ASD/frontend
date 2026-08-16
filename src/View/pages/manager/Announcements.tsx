@@ -8,7 +8,7 @@ import {Loader2, Megaphone} from 'lucide-react'
 import {useState} from "react";
 import {UserRole} from "@/Domain/Enums/UserRole.ts";
 import {DeleteAnnouncementModal} from "@/View/components/feature/announcement/DeleteAnnouncementModal.tsx";
-import {EditAnnouncementModal} from "@/components/feature/announcement/EditAnnouncementModal.tsx";
+import {EditAnnouncementModal} from "@/View/components/feature/announcement/EditAnnouncementModal.tsx";
 
 export function Announcements() {
     const {submitAnnouncement, isSubmitting, error: createError} = useCreateAnnouncement()
