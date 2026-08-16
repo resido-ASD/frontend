@@ -1,5 +1,6 @@
 import { RequestCard } from '@/View/components/feature/serviceRequest/RequestCard'
 import UserProfileCard from '@/View/components/feature/UserProfileCard'
+import { WalletCard } from '@/View/components/feature/WalletCard'
 import { useAuth } from '@/View/hooks/useAuth'
 import { useServiceRequests } from '@/View/hooks/useServiceRequests'
 
@@ -33,6 +34,9 @@ export function ManagerDashboard() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <aside className="lg:col-span-1">
             <UserProfileCard user={user} />
+            <div className="mt-4">
+              <WalletCard role={user.role} />
+            </div>
           </aside>
 
           <section
