@@ -1,13 +1,14 @@
-import { createPortal } from 'react-dom'
-import { X, Megaphone, Calendar, User, AlignLeft } from 'lucide-react'
-import type { AnnouncementDetailsModalProps } from '@/Domain/Types/AnnouncementTypes'
-import { formatRequestDate } from '@/utils/formatters'
+import {createPortal} from 'react-dom'
+import {AlignLeft, Calendar, Megaphone, User, X} from 'lucide-react'
+import type {AnnouncementDetailsModalProps} from '@/Domain/Types/AnnouncementTypes'
+import {formatRequestDate} from '@/utils/formatters'
+import {UserRole} from "@/Domain/Enums/UserRole.ts";
 
 export const AnnouncementDetailsModal: React.FC<AnnouncementDetailsModalProps> = ({
   isOpen,
   onClose,
   announcement,
-  showSender = true,
+  role,
 }) => {
   if (!isOpen || !announcement) return null
 
@@ -15,6 +16,9 @@ export const AnnouncementDetailsModal: React.FC<AnnouncementDetailsModalProps> =
   const senderName = announcement.created_by
     ? `${announcement.created_by.firstName} ${announcement.created_by.lastName}`
     : null
+
+  // Check role
+  const isManager = role === UserRole.MANAGER || role === 'manager'
 
   const modalContent = (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
@@ -28,20 +32,22 @@ export const AnnouncementDetailsModal: React.FC<AnnouncementDetailsModalProps> =
         </button>
 
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-resident-content text-resident-main mb-2">
-            <Megaphone size={22} />
+          <div className={`inline-flex items-center justify-center w-10 h-10 rounded-2xl mb-2 ${
+              isManager ? 'bg-manager-content text-manager-main' : 'bg-resident-content text-resident-main'
+          }`}>
+            <Megaphone size={22}/>
           </div>
           <h2 className="text-xl font-bold text-slate-800">{announcement.title}</h2>
 
           <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 mt-2">
-            <Calendar size={13} className="text-slate-400" />
+            <Calendar size={13} className="text-slate-400"/>
             <span>{formattedDate}</span>
-            {showSender && senderName && (
-              <>
-                <span>·</span>
-                <User size={13} className="text-slate-400" />
-                <span>{senderName}</span>
-              </>
+            {!isManager && senderName && (
+                <>
+                  <span>·</span>
+                  <User size={13} className="text-slate-400"/>
+                  <span>{senderName}</span>
+                </>
             )}
           </div>
         </div>
