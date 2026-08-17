@@ -25,5 +25,12 @@ export function usePersonalWallet(enabled = true) {
     void fetchBalance()
   }, [enabled, fetchBalance])
 
+  useEffect(() => {
+    if (!enabled) return
+    const handler = () => void fetchBalance()
+    window.addEventListener('wallet-updated', handler)
+    return () => window.removeEventListener('wallet-updated', handler)
+  }, [enabled, fetchBalance])
+
   return { balance, isLoading, refetch: fetchBalance }
 }
