@@ -1,11 +1,13 @@
 import type { IFinancialService } from '@/Domain/Services/Interface/IFinancialService'
 import type { SettlementPreview, SettlementResult } from '@/Domain/Entities/Settlement'
 import type { BuildingWallet } from '@/Domain/Entities/BuildingWallet'
+import type { UserWallet } from '@/Domain/Entities/UserWallet'
 import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
 import type {
   ApiBuildingWallet,
   ApiSettlementPreview,
   ApiServiceCost,
+  ApiUserWallet,
 } from '@/Infrastructure/Interfaces/FinancialDto'
 
 const mapPreview = (dto: ApiSettlementPreview): SettlementPreview => ({
@@ -69,6 +71,27 @@ export class FinancialService implements IFinancialService {
   async getBuildingWallets(): Promise<BuildingWallet[]> {
     const response = await httpClient.get<ApiBuildingWallet[]>('/financial/wallet/')
     return response.data.map(mapBuildingWallet)
+  }
+
+  async getPersonalWallet(): Promise<UserWallet> {
+    const response = await httpClient.get<ApiUserWallet>('/financial/wallet/me/')
+    return { balance: response.data.balance }
+  }
+
+  async creditPersonalWallet(amount: number, description?: string): Promise<number> {
+    const response = await httpClient.post<ApiUserWallet>(
+      '/financial/wallet/me/',
+      { amount, description: description ?? '' }
+    )
+    return response.data.balance
+  }
+
+  async creditBuildingWallet(buildingId: number, amount: number, description?: string): Promise<number> {
+    const response = await httpClient.post<{ balance: number }>(
+      `/financial/buildings/${buildingId}/wallet/credit/`,
+      { amount, description: description ?? '' }
+    )
+    return response.data.balance
   }
 }
 
