@@ -66,3 +66,13 @@ export interface ApiChargePaymentResponse {
   paid_at: string
   charge: ApiResidentCharge
 }
+
+export interface ApiWalletTransaction {
+  id: number
+  transaction_type: string
+  amount: number
+  balance_after: number
+  description: string
+  service_request_title: string | null
+  created_at: string
+}
