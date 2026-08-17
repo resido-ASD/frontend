@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { Receipt } from 'lucide-react'
+import { Receipt, ArrowDownCircle, ArrowUpCircle, Wallet } from 'lucide-react'
 import { useManagerCharges } from '@/View/hooks/useManagerCharges'
+import { useWalletTransactions } from '@/View/hooks/useWalletTransactions'
 import { useToast } from '@/View/hooks/useToast'
 import { ChargeItemRow } from '@/View/components/feature/charge/ChargeItemRow'
 import { ToastStack } from '@/View/components/common/Toast'
-import { formatBudget } from '@/utils/formatters'
+import { formatBudget, formatRequestDate } from '@/utils/formatters'
 
 export function ManagerCharges() {
   const { charges, isLoading, isMarkingPaid, error, refetch, markPaid } = useManagerCharges()
+  const { transactions, isLoading: isLoadingTx, error: txError } = useWalletTransactions()
   const { toasts, showToast, dismissToast } = useToast()
   const [markingId, setMarkingId] = useState<number | null>(null)
 
@@ -125,6 +127,78 @@ export function ManagerCharges() {
               </div>
             )}
           </>
+        )}
+
+        {!isLoading && !error && (
+          <div className="mt-8">
+            <div className="flex items-center gap-2 mb-3">
+              <Wallet size={16} className="text-slate-400" />
+              <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
+                Wallet transactions
+              </h2>
+            </div>
+
+            {isLoadingTx && (
+              <div className="flex flex-col gap-3">
+                {[1, 2].map((item) => (
+                  <div
+                    key={item}
+                    className="h-16 animate-pulse rounded-2xl border border-white/50 bg-white/40"
+                  />
+                ))}
+              </div>
+            )}
+
+            {!isLoadingTx && txError && (
+              <p className="text-xs text-red-500">{txError}</p>
+            )}
+
+            {!isLoadingTx && !txError && transactions.length === 0 && (
+              <p className="text-xs text-slate-400">No wallet transactions yet.</p>
+            )}
+
+            {!isLoadingTx && !txError && transactions.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {transactions.map((tx) => {
+                  const isCredit = tx.transactionType === 'credit'
+                  return (
+                    <div
+                      key={tx.id}
+                      className="flex items-center gap-3 p-3 rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 shadow-xs"
+                    >
+                      <div
+                        className={`flex items-center justify-center w-8 h-8 rounded-xl ${
+                          isCredit ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
+                        }`}
+                      >
+                        {isCredit ? <ArrowDownCircle size={16} /> : <ArrowUpCircle size={16} />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-slate-800 truncate">
+                          {tx.description || (isCredit ? 'Wallet top-up' : 'Settlement payment')}
+                        </p>
+                        <p className="text-[10px] text-slate-500">
+                          {formatRequestDate(tx.createdAt)}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p
+                          className={`text-xs font-bold tabular-nums ${
+                            isCredit ? 'text-emerald-600' : 'text-red-600'
+                          }`}
+                        >
+                          {isCredit ? '+' : '-'}{formatBudget(tx.amount)}
+                        </p>
+                        <p className="text-[10px] text-slate-400 tabular-nums">
+                          {formatBudget(tx.balanceAfter)}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
