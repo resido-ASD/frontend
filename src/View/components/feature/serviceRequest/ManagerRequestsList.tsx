@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Calendar, Building2, User, MapPin, FileSearch} from 'lucide-react'
+import {Calendar, Building2, User, MapPin, FileSearch, Receipt} from 'lucide-react'
 import {useAssignWorker} from "@/View/hooks/useAssignWorker"
 import {useUpdateStatus} from "@/View/hooks/useUpdateStatus"
 import {useWorkReport} from "@/View/hooks/useWorkReport"
@@ -17,6 +17,7 @@ import {
     RequestStatus,
     statusConfig
 } from '@/Domain/Enums/ServiceRequestEnums'
+import {formatBudget} from '@/utils/formatters'
 
 interface Worker {
     id: number;
@@ -117,6 +118,9 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                 ...prev,
                 [settlementTarget.requestId]: settlementTarget.paymentMethod,
             }))
+            if (settlementTarget.paymentMethod === PaymentMethod.BUILDING_WALLET) {
+                window.dispatchEvent(new Event('building-wallet-updated'))
+            }
             showToast('success', 'Service request settled successfully.')
             closeSettlementModal()
             onRefresh()
@@ -171,7 +175,9 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                     const isAlreadyPaid = Boolean(request.payment_method)
                     const isSettled = Boolean(settledMethods[request.id])
                     const isConflicted = conflictedRequestIds.has(request.id)
-                    const isPaymentDisabled = !isCompleted || isAlreadyPaid || isSettled || isConflicted
+                    const isPaid = isAlreadyPaid || isSettled
+                    const isPaymentDisabled = !isCompleted || isPaid || isConflicted
+                    const isAssignDisabled = isAssigning || isPaid || request.status === RequestStatus.CANCELLED
 
                     return (
                         <div
@@ -211,6 +217,12 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                         <Calendar size={13} className="text-slate-400"/>
                                         <span>{formattedDate}</span>
                                     </div>
+                                    {request.budget != null && (
+                                        <div className="flex items-center gap-1">
+                                            <Receipt size={13} className="text-slate-400"/>
+                                            <span>{formatBudget(request.budget)}</span>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
@@ -220,8 +232,8 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     label="Assign Staff"
                                     value={request.assigned_worker?.id || ''}
                                     options={workerOptions}
-                                    placeholder="Select..."
-                                    disabled={isAssigning || isCompleted || request.status === RequestStatus.CANCELLED}
+                                    placeholder={isPaid ? 'Settled' : 'Select...'}
+                                    disabled={isAssignDisabled}
                                     onChange={(val) => handleWorkerChange(request.id, val)}
                                 />
 
@@ -237,10 +249,10 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
 
                                 <CustomSelect
                                     label="Payment Method"
-                                    value={settledMethods[request.id] || ''}
+                                    value={settledMethods[request.id] || request.payment_method || ''}
                                     options={paymentOptions}
                                     placeholder={
-                                        isConflicted ? 'Already settled' : isCompleted ? 'Select...' : 'Pending'
+                                        isConflicted ? 'Already settled' : isPaid ? 'Settled' : isCompleted ? 'Select...' : 'Pending'
                                     }
                                     disabled={isPaymentDisabled}
                                     onChange={(val) => openSettlementModal(request.id, val)}
