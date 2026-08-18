@@ -1,12 +1,30 @@
+import { useState } from 'react'
 import { Receipt } from 'lucide-react'
 import { useCharges } from '@/View/hooks/useCharges'
+import { useToast } from '@/View/hooks/useToast'
 import { ChargeItemRow } from '@/View/components/feature/charge/ChargeItemRow'
+import { ToastStack } from '@/View/components/common/Toast'
 import { formatBudget } from '@/utils/formatters'
 
 export function ResidentCharges() {
-  const { charges, isLoading, error, refetch } = useCharges()
+  const { charges, isLoading, isPaying, error, refetch, payCharge } = useCharges()
+  const { toasts, showToast, dismissToast } = useToast()
+  const [payingId, setPayingId] = useState<number | null>(null)
+
   const totalAmount = charges.reduce((sum, charge) => sum + charge.amount, 0)
   const formattedTotal = formatBudget(totalAmount) ?? '0'
+
+  const handlePay = async (chargeId: number) => {
+    setPayingId(chargeId)
+    try {
+      await payCharge(chargeId)
+      showToast('success', 'Charge paid successfully.')
+    } catch {
+      showToast('error', 'Failed to pay charge. Please try again.')
+    } finally {
+      setPayingId(null)
+    }
+  }
 
   return (
     <div className="px-4 md:px-6 pb-28 md:pb-6 md:ml-24 pt-2 md:py-8">
@@ -69,12 +87,19 @@ export function ResidentCharges() {
 
             <div className="flex flex-col gap-3">
               {charges.map((charge) => (
-                <ChargeItemRow key={charge.id} charge={charge} />
+                <ChargeItemRow
+                  key={charge.id}
+                  charge={charge}
+                  onPay={handlePay}
+                  isPaying={isPaying && payingId === charge.id}
+                />
               ))}
             </div>
           </>
         )}
       </div>
+
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }
