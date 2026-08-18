@@ -1,9 +1,12 @@
+import {useState} from 'react'
 import {useLocation} from 'react-router-dom'
 import {LogOut, Wallet} from 'lucide-react'
 import {Avatar} from '@/View/components/common/Avatar'
 import {useAuth} from '@/View/hooks/useAuth'
 import {useWallet} from '@/View/hooks/useWallet'
+import {usePersonalWallet} from '@/View/hooks/usePersonalWallet'
 import {formatBudget} from '@/utils/formatters'
+import {WalletTopUpModal} from '@/View/components/common/WalletTopUpModal'
 import type {UserRole} from '@/Domain/Enums/UserRole'
 import {RoleConfig, UserRole as UserRoleEnum} from '@/Domain/Enums/UserRole'
 
@@ -14,16 +17,34 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({role}) => {
     const {user, logout} = useAuth()
     const location = useLocation()
+    const [isTopUpOpen, setIsTopUpOpen] = useState(false)
+
     const isDashboard = location.pathname === '/dashboard'
     const showWalletBadge = !isDashboard && (role === UserRoleEnum.RESIDENT || role === UserRoleEnum.MANAGER)
-    const {totalBalance} = useWallet(showWalletBadge)
+    const isResident = role === UserRoleEnum.RESIDENT
+
+    const { totalBalance, wallets, refetch: refetchBuilding } = useWallet(showWalletBadge && !isResident)
+    const { personalBalance, refetch: refetchPersonal } = usePersonalWallet(showWalletBadge && isResident)
+
     const config = RoleConfig[role]
 
     if (!user) return null
 
-    const walletAmount = formatBudget(totalBalance) ?? '0'
+    const currentBalance = isResident ? personalBalance : totalBalance
+    const walletAmount = formatBudget(currentBalance) ?? '0'
+    const firstBuildingId = wallets[0]?.buildingId
+
+    const handleSuccess = () => {
+      if (isResident) {
+        void refetchPersonal()
+      } else {
+        void refetchBuilding()
+      }
+    }
+
 
     return (
+        <>
         <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 md:ml-24">
             {/* Logo */}
             <div className="flex items-center">
@@ -34,18 +55,20 @@ export const Header: React.FC<HeaderProps> = ({role}) => {
                 />
             </div>
 
-            <div className="flex items-center gap-3 sm:gap-4">
-                {/* Wallet Badge */}
+              {/* Wallet Badge */}
+              <div className="flex items-center gap-3">
                 {showWalletBadge && (
-                    <div
-                        className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/60 backdrop-blur-md border border-white/70 shadow-sm"
-                        title="Building wallet balance"
-                    >
-                        <Wallet size={15} className="text-emerald-600" strokeWidth={2}/>
-                        <span className="text-xs font-bold text-slate-700 tabular-nums">
-              {walletAmount}
-            </span>
-                    </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsTopUpOpen(true)}
+                    className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/60 backdrop-blur-md border border-white/70 shadow-sm hover:bg-white/80 transition-all cursor-pointer"
+                    title="Click to top up wallet"
+                  >
+                    <Wallet size={15} className="text-emerald-600" strokeWidth={2} />
+                    <span className="text-xs font-bold text-slate-700 tabular-nums">
+                      {walletAmount}
+                    </span>
+                  </button>
                 )}
 
                 {/* User Avatar and Name */}
@@ -77,5 +100,17 @@ export const Header: React.FC<HeaderProps> = ({role}) => {
                 </button>
             </div>
         </header>
+
+        {showWalletBadge && (
+        <WalletTopUpModal
+          isOpen={isTopUpOpen}
+          variant={isResident ? 'personal' : 'building'}
+          buildingId={isResident ? undefined : firstBuildingId}
+          currentBalance={currentBalance}
+          onClose={() => setIsTopUpOpen(false)}
+          onSuccess={handleSuccess}
+        />
+      )}
+      </>
     )
 }
