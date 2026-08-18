@@ -34,7 +34,6 @@ describe('Navbar Component', () => {
     it('renders correct navigation items for RESIDENT role', () => {
         render(<Navbar role={UserRole.RESIDENT as any} />)
 
-        // Should render Home + Dashboard, Services, Charges
         const homeButtons = screen.getAllByRole('button', { name: 'Home' })
         const dashboardButtons = screen.getAllByRole('button', { name: 'Dashboard' })
         const servicesButtons = screen.getAllByRole('button', { name: 'Services' })
@@ -51,7 +50,7 @@ describe('Navbar Component', () => {
 
         expect(screen.getAllByRole('button', { name: 'Dashboard' }).length).toBeGreaterThan(0)
         expect(screen.getAllByRole('button', { name: 'Services' }).length).toBeGreaterThan(0)
-        expect(screen.queryByRole('button', { name: 'Charges' })).not.toBeInTheDocument()
+        expect(screen.getAllByRole('button', { name: 'Charges' }).length).toBeGreaterThan(0)
     })
 
     it('renders correct navigation items for EMPLOYEE role', () => {

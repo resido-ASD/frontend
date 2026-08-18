@@ -42,3 +42,27 @@ export interface ApiWalletCreditInput {
   amount: number
   description?: string
 }
+
+export interface ApiResidentCharge {
+  id: number
+  title: string
+  amount: number
+  payment_method: string
+  service_request_id: number | null
+  period_label: string
+  period_status: string
+  unit_id: number
+  unit_number: string
+  status: string
+  paid_at: string | null
+  created_at: string
+}
+
+export interface ApiChargePaymentResponse {
+  id: number
+  reference: string
+  provider: string
+  amount: number
+  paid_at: string
+  charge: ApiResidentCharge
+}
