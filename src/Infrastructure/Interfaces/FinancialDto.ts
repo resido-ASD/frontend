@@ -32,3 +32,13 @@ export interface ApiBuildingWallet {
   building_name: string
   balance: number
 }
+
+export interface ApiUserWallet {
+  user_id: number
+  balance: number
+}
+
+export interface ApiWalletCreditInput {
+  amount: number
+  description?: string
+}
