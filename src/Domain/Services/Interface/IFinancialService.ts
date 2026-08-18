@@ -1,6 +1,7 @@
 import type { SettlementPreview, SettlementResult } from '@/Domain/Entities/Settlement'
 import type { BuildingWallet } from '@/Domain/Entities/BuildingWallet'
 import type { UserWallet } from '@/Domain/Entities/UserWallet'
+import type { WalletTransaction } from '@/Domain/Entities/WalletTransaction'
 
 export interface IFinancialService {
   previewSettlement(
@@ -16,6 +17,8 @@ export interface IFinancialService {
   ): Promise<SettlementResult>
 
   getBuildingWallets(): Promise<BuildingWallet[]>
+
+  getBuildingWalletTransactions(buildingId: number): Promise<WalletTransaction[]>
 
   getPersonalWallet(): Promise<UserWallet>
 
