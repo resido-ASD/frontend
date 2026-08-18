@@ -24,8 +24,7 @@ export const Header: React.FC<HeaderProps> = ({role}) => {
     const isResident = role === UserRoleEnum.RESIDENT
 
     const { totalBalance, wallets, refetch: refetchBuilding } = useWallet(showWalletBadge && !isResident)
-    const { personalBalance, refetch: refetchPersonal } = usePersonalWallet(showWalletBadge && isResident)
-
+    const { balance: personalBalance, refetch: refetchPersonal } = usePersonalWallet(showWalletBadge && isResident)
     const config = RoleConfig[role]
 
     if (!user) return null
