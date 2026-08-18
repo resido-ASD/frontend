@@ -1,5 +1,6 @@
 import { RequestCard } from '@/View/components/feature/serviceRequest/RequestCard'
 import UserProfileCard from '@/View/components/feature/UserProfileCard'
+import { WalletCard } from '@/View/components/feature/WalletCard'
 import { useAuth } from '@/View/hooks/useAuth'
 import { useServiceRequests } from '@/View/hooks/useServiceRequests'
 
@@ -22,7 +23,14 @@ export function ResidentDashboard() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-1">
-            {user && <UserProfileCard user={user} />}
+            {user && (
+              <>
+                <UserProfileCard user={user} />
+                <div className="mt-4">
+                  <WalletCard role={user.role} variant="personal" />
+                </div>
+              </>
+            )}
           </div>
 
           <div className="md:col-span-2">
