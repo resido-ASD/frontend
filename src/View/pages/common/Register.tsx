@@ -89,6 +89,14 @@ export function Register() {
 
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-full max-w-md bg-white/40 backdrop-blur-md rounded-2xl p-6 shadow-3d border border-white/50 flex flex-col gap-4">
+                    {/* Logo */}
+                    <div className="flex justify-center my-1">
+                        <img
+                            src="src/View/assets/images/resido.png"
+                            alt="App Logo"
+                            className="w-40 sm:w-72 h-auto aspect-[1228/302] object-contain drop-shadow-sm"
+                        />
+                    </div>
 
                     <div className="text-center">
                         <h1 className="text-xl font-bold text-slate-800">Create Account</h1>
@@ -255,7 +263,7 @@ export function Register() {
                     <button
                         onClick={handleSubmit}
                         disabled={isLoading}
-                        className="w-full py-2.5 rounded-xl bg-resident-main text-white font-bold text-xs uppercase tracking-wider transition-all hover:scale-[1.01] active:scale-[0.99] shadow-3d disabled:opacity-50"
+                        className="w-full py-2.5 rounded-xl bg-resident-main text-white font-bold text-xs tracking-wider transition-all hover:scale-[1.01] active:scale-[0.99] shadow-3d disabled:opacity-50"
                     >
                         {isLoading ? 'Creating Account...' : 'Sign Up'}
                     </button>

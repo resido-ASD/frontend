@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import { Megaphone } from 'lucide-react'
-import { useAnnouncements } from '@/View/hooks/useAnnouncements'
-import { AnnouncementCard } from '@/View/components/feature/announcement/AnnouncementCard'
-import { AnnouncementDetailsModal } from '@/View/components/feature/announcement/AnnouncementDetailsModal'
-import type { Announcement } from '@/Domain/Entities/Announcement'
+import {useState} from 'react'
+import {Megaphone} from 'lucide-react'
+import {useAnnouncements} from '@/View/hooks/useAnnouncements'
+import {AnnouncementCard} from '@/View/components/feature/announcement/AnnouncementCard'
+import {AnnouncementDetailsModal} from '@/View/components/feature/announcement/AnnouncementDetailsModal'
+import type {Announcement} from '@/Domain/Entities/Announcement'
+import {UserRole} from "@/Domain/Enums/UserRole.ts";
 
 export function ResidentAnnouncements() {
   const { announcements, isLoading, error, refetch } = useAnnouncements()
@@ -62,7 +63,7 @@ export function ResidentAnnouncements() {
               <AnnouncementCard
                 key={announcement.id}
                 announcement={announcement}
-                showSender
+                role={UserRole.RESIDENT}
                 onClick={setSelectedAnnouncement}
               />
             ))}
@@ -74,7 +75,7 @@ export function ResidentAnnouncements() {
         isOpen={selectedAnnouncement !== null}
         onClose={() => setSelectedAnnouncement(null)}
         announcement={selectedAnnouncement}
-        showSender
+        role={UserRole.RESIDENT}
       />
     </div>
   )

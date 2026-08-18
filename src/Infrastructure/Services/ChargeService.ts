@@ -1,40 +1,42 @@
 import type { IChargeService } from '@/Domain/Services/Interface/IChargeService'
 import type { ChargeItem } from '@/Domain/Entities/Charge'
-import { PaymentMethod } from '@/Domain/Enums/ServiceRequestEnums'
+import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
+import type { ApiResidentCharge } from '@/Infrastructure/Interfaces/FinancialDto'
 
-const MOCK_CHARGES: ChargeItem[] = [
-  {
-    id: 1,
-    title: 'Plumbing repair - unit 4B',
-    amount: 450000,
-    payment_method: PaymentMethod.SPLIT_EQUALLY,
-    service_request_id: 12,
-    period_label: 'August 2026',
-    created_at: '2026-08-01T09:00:00Z',
-  },
-  {
-    id: 2,
-    title: 'Elevator maintenance',
-    amount: 220000,
-    payment_method: PaymentMethod.BUILDING_WALLET,
-    service_request_id: 9,
-    period_label: 'August 2026',
-    created_at: '2026-08-03T11:30:00Z',
-  },
-  {
-    id: 3,
-    title: 'Private wiring fix - unit 4B',
-    amount: 680000,
-    payment_method: PaymentMethod.REQUESTER_CHARGE,
-    service_request_id: 15,
-    period_label: 'August 2026',
-    created_at: '2026-08-05T15:45:00Z',
-  },
-]
+const mapCharge = (dto: ApiResidentCharge): ChargeItem => ({
+  id: dto.id,
+  title: dto.title,
+  amount: dto.amount,
+  payment_method: dto.payment_method,
+  service_request_id: dto.service_request_id,
+  period_label: dto.period_label,
+  period_status: dto.period_status,
+  unit_id: dto.unit_id,
+  unit_number: dto.unit_number,
+  status: dto.status as 'unpaid' | 'paid',
+  paid_at: dto.paid_at,
+  created_at: dto.created_at,
+})
 
 export class ChargeService implements IChargeService {
   async listForCurrentUnit(): Promise<ChargeItem[]> {
-    return Promise.resolve(MOCK_CHARGES)
+    const response = await httpClient.get<ApiResidentCharge[]>('/financial/charges/')
+    return response.data.map(mapCharge)
+  }
+
+  async listForBuilding(buildingId: number): Promise<ChargeItem[]> {
+    const response = await httpClient.get<ApiResidentCharge[]>(
+      `/financial/buildings/${buildingId}/charges/`
+    )
+    return response.data.map(mapCharge)
+  }
+
+  async payCharge(chargeId: number, useWallet: boolean): Promise<void> {
+    await httpClient.post(`/financial/charges/${chargeId}/pay/`, { use_wallet: useWallet })
+  }
+
+  async markChargePaid(chargeId: number): Promise<void> {
+    await httpClient.post(`/financial/charges/${chargeId}/mark-paid/`)
   }
 }
 

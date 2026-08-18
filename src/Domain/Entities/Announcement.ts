@@ -19,3 +19,18 @@ export interface CreateAnnouncementDTO {
     description?: string
     created_at: string
 }
+
+export interface DeleteAnnouncementModalProps {
+    isOpen: boolean
+    onClose: () => void
+    onConfirm: () => void
+    isDeleting?: boolean
+}
+
+export interface EditAnnouncementModalProps {
+    isOpen: boolean
+    onClose: () => void
+    announcement: Announcement | null
+    onUpdateAnnouncement: (data: {title: string; description:string}) => Promise<void>
+    isSubmitting?: boolean
+}

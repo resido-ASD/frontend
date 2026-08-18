@@ -28,5 +28,12 @@ export function useWallet(enabled = true) {
     void fetchWallets()
   }, [enabled, fetchWallets])
 
+  useEffect(() => {
+    if (!enabled) return
+    const handler = () => void fetchWallets()
+    window.addEventListener('building-wallet-updated', handler)
+    return () => window.removeEventListener('building-wallet-updated', handler)
+  }, [enabled, fetchWallets])
+
   return { wallets, totalBalance, isLoading, refetch: fetchWallets }
 }

@@ -103,14 +103,16 @@ export const WalletCard: React.FC<WalletCardProps> = ({ role, variant = 'buildin
         )}
 
         {!isLoading && (
-          <button
-            type="button"
-            onClick={() => setIsTopUpOpen(true)}
-            className="mt-4 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/50 hover:bg-white/70 border border-white/40 text-xs font-semibold text-slate-600 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <Plus size={13} />
-            Top up
-          </button>
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setIsTopUpOpen(true)}
+              className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/50 hover:bg-white/70 border border-white/40 text-xs font-semibold text-slate-600 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Plus size={13} />
+              Top up
+            </button>
+          </div>
         )}
       </div>
 
