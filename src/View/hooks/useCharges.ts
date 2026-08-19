@@ -3,6 +3,7 @@ import type { ChargeItem } from '@/Domain/Entities/Charge'
 import { GetChargesUseCase } from '@/Application/UseCases/GetChargesUseCase'
 import { PayChargeUseCase } from '@/Application/UseCases/PayChargeUseCase'
 import { chargeService } from '@/Infrastructure/Services/ChargeService'
+import { useUnpaidChargesStore } from '@/stores/unpaidCharges'
 
 const getChargesUseCase = new GetChargesUseCase(chargeService)
 const payChargeUseCase = new PayChargeUseCase(chargeService)
@@ -20,6 +21,7 @@ export function useCharges() {
   const [isLoading, setIsLoading] = useState(true)
   const [isPaying, setIsPaying] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const setCount = useUnpaidChargesStore((s) => s.setCount)
 
   const fetchCharges = useCallback(async () => {
     setIsLoading(true)
@@ -28,6 +30,7 @@ export function useCharges() {
     try {
       const result = await getChargesUseCase.executeForCurrentUnit()
       setCharges(result)
+      setCount(result.filter((c) => c.status === 'unpaid' && c.payment_method !== 'monthly_charge').length)
     } catch (chargeError: unknown) {
       setError(getErrorMessage(chargeError))
     } finally {
