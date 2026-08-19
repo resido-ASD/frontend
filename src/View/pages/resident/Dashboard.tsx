@@ -1,6 +1,7 @@
 import { RequestCard } from '@/View/components/feature/serviceRequest/RequestCard'
 import UserProfileCard from '@/View/components/feature/UserProfileCard'
 import { WalletCard } from '@/View/components/feature/WalletCard'
+import { UnpaidChargesCard } from '@/View/components/feature/charge/UnpaidChargesCard'
 import { useAuth } from '@/View/hooks/useAuth'
 import { useServiceRequests } from '@/View/hooks/useServiceRequests'
 
@@ -29,6 +30,7 @@ export function ResidentDashboard() {
                 <div className="mt-4">
                   <WalletCard role={user.role} variant="personal" />
                 </div>
+                <UnpaidChargesCard />
               </>
             )}
           </div>

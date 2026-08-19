@@ -11,8 +11,11 @@ export function ResidentCharges() {
   const { toasts, showToast, dismissToast } = useToast()
   const [payingId, setPayingId] = useState<number | null>(null)
 
-  const totalAmount = charges.reduce((sum, charge) => sum + charge.amount, 0)
-  const formattedTotal = formatBudget(totalAmount) ?? '0'
+  const unpaidCharges = charges.filter((c) => c.status === 'unpaid' && c.payment_method !== 'monthly_charge')
+  const paidCharges = charges.filter((c) => c.status === 'paid' && c.payment_method !== 'monthly_charge')
+  const monthlyCharges = charges.filter((c) => c.payment_method === 'monthly_charge')
+  const totalUnpaid = unpaidCharges.reduce((sum, c) => sum + c.amount, 0)
+  const formattedTotal = formatBudget(totalUnpaid) ?? '0'
 
   const handlePay = async (chargeId: number) => {
     setPayingId(chargeId)
@@ -77,7 +80,7 @@ export function ResidentCharges() {
             <div className="flex items-center justify-between rounded-2xl border border-white/50 bg-white/40 backdrop-blur-md shadow-3d p-5 mb-4">
               <div className="flex items-center gap-2 text-slate-600">
                 <Receipt size={18} className="text-slate-400" />
-                <span className="text-sm font-medium">Total this cycle</span>
+                <span className="text-sm font-medium">Total unpaid</span>
               </div>
 
               <span className="text-xl font-bold text-slate-800">
@@ -85,16 +88,63 @@ export function ResidentCharges() {
               </span>
             </div>
 
-            <div className="flex flex-col gap-3">
-              {charges.map((charge) => (
-                <ChargeItemRow
-                  key={charge.id}
-                  charge={charge}
-                  onPay={handlePay}
-                  isPaying={isPaying && payingId === charge.id}
-                />
-              ))}
-            </div>
+            {unpaidCharges.length > 0 && (
+              <div className="mb-6">
+                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
+                  Unpaid
+                </h2>
+                <div className="flex flex-col gap-3">
+                  {unpaidCharges.map((charge) => (
+                    <ChargeItemRow
+                      key={charge.id}
+                      charge={charge}
+                      onPay={handlePay}
+                      isPaying={isPaying && payingId === charge.id}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {paidCharges.length > 0 && (
+              <div className="mb-6">
+                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
+                  Paid
+                </h2>
+                <div className="flex flex-col gap-3">
+                  {paidCharges.map((charge) => (
+                    <ChargeItemRow
+                      key={charge.id}
+                      charge={charge}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {monthlyCharges.length > 0 && (
+              <div className="mt-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Receipt size={14} className="text-cyan-500" />
+                  <h2 className="text-sm font-semibold text-cyan-600 uppercase tracking-wide">
+                    Monthly Charges
+                  </h2>
+                  <span className="text-[10px] font-medium text-cyan-600 bg-cyan-100 px-1.5 py-0.5 rounded-full">
+                    {monthlyCharges.length}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-3">
+                  {monthlyCharges.map((charge) => (
+                    <ChargeItemRow
+                      key={charge.id}
+                      charge={charge}
+                      onPay={handlePay}
+                      isPaying={isPaying && payingId === charge.id}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
