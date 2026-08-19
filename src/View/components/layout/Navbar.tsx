@@ -11,6 +11,7 @@ import {
   Bell
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
+import { useUnpaidChargesStore } from '@/stores/unpaidCharges'
 
 interface NavbarProps {
   role: UserRole
@@ -20,6 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
   const config = RoleConfig[role]
   const location = useLocation()
   const navigate = useNavigate()
+  const unpaidCount = useUnpaidChargesStore((s) => s.count)
 
   const getNavItems = () => {
     switch (role) {
@@ -164,6 +166,11 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
                     strokeWidth={1.8}
                     className={`transition-all ${active ? 'opacity-100' : 'opacity-80 group-hover:opacity-100'}`}
                   />
+                  {item.id === 'charges' && role === UserRole.RESIDENT && unpaidCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none px-1">
+                      {unpaidCount}
+                    </span>
+                  )}
                   <div className="absolute left-full ml-3 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                     {item.label}
                   </div>
@@ -193,12 +200,17 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
               <button
                 key={item.id}
                 onClick={() => navigate(item.path)}
-                className={`flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200 ${
+                className={`relative flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200 ${
                   active ? config.contentColor : 'text-white'
                 } ${active ? config.textColor : ''} hover:scale-110 active:scale-90 cursor-pointer`}
                 aria-label={item.label}
               >
                 <Icon size={20} strokeWidth={1.8} />
+                {item.id === 'charges' && role === UserRole.RESIDENT && unpaidCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none px-1">
+                    {unpaidCount}
+                  </span>
+                )}
               </button>
             )
           })}
