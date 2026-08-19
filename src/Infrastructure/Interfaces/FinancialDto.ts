@@ -76,3 +76,21 @@ export interface ApiWalletTransaction {
   service_request_title: string | null
   created_at: string
 }
+
+export interface ApiMonthlyChargeCreate {
+  amount: string
+  title: string
+  billing_period_id?: number
+  unit_ids?: number[]
+}
+
+export interface ApiMonthlyChargeResult {
+  id: number
+  unit_id: number
+  billing_period_id: number
+  title: string
+  amount: string
+  payment_method: string
+  status: string
+  created_at: string
+}
