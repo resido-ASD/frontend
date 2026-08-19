@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/View/hooks/useAuth'
+import { useBuildingOptions } from '@/View/hooks/useBuildingOptions'
 
 export function Register() {
     const navigate = useNavigate()
     const { register, isLoading, error } = useAuth()
+    const { buildings, loading: buildingsLoading } = useBuildingOptions()
 
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
@@ -14,6 +16,8 @@ export function Register() {
     const [role, setRole] = useState<'resident' | 'manager' | 'service_worker'>('resident')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
+    const [selectedBuildingId, setSelectedBuildingId] = useState('')
+    const [selectedUnitId, setSelectedUnitId] = useState('')
 
     const [showPassword, setShowPassword] = useState(false)
     const [validationErrors, setValidationErrors] = useState<{
@@ -23,7 +27,16 @@ export function Register() {
         email?: string
         password?: string
         confirmPassword?: string
+        building?: string
+        unit?: string
     }>({})
+
+    const selectedBuilding = buildings.find(b => b.id === Number(selectedBuildingId))
+
+    useEffect(() => {
+        setSelectedBuildingId('')
+        setSelectedUnitId('')
+    }, [role])
 
     const validate = () => {
         const errors: typeof validationErrors = {}
@@ -49,6 +62,11 @@ export function Register() {
             errors.confirmPassword = 'Mismatch'
         }
 
+        if (role === 'resident') {
+            if (!selectedBuildingId) errors.building = 'Required'
+            if (!selectedUnitId) errors.unit = 'Required'
+        }
+
         setValidationErrors(errors)
         return Object.keys(errors).length === 0
     }
@@ -64,11 +82,27 @@ export function Register() {
                 username: username,
                 role: role,
                 password: password,
-                password_confirm: confirmPassword
+                password_confirm: confirmPassword,
+                unit_id: role === 'resident' ? Number(selectedUnitId) : undefined,
             })
 
             window.location.href = '/login'
-        } catch {}
+        } catch (err: any) {
+            const fe = err.fieldErrors
+            if (fe && typeof fe === 'object') {
+                const pick = (v: unknown) => Array.isArray(v) ? v[0] : undefined
+                setValidationErrors(prev => ({
+                    ...prev,
+                    firstName: pick(fe.first_name) || prev.firstName,
+                    lastName: pick(fe.last_name) || prev.lastName,
+                    username: pick(fe.username) || prev.username,
+                    email: pick(fe.email) || prev.email,
+                    password: pick(fe.password) || prev.password,
+                    confirmPassword: pick(fe.password_confirm) || prev.confirmPassword,
+                    unit: pick(fe.unit_id) || prev.unit,
+                }))
+            }
+        }
     }
 
     const ROLE_THEMES = {
@@ -214,6 +248,52 @@ export function Register() {
                                 </button>
                             </div>
                         </div>
+
+                        {role === 'resident' && (
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-[11px] font-bold text-slate-600 mb-1">Building</label>
+                                    <select
+                                        value={selectedBuildingId}
+                                        onChange={(e) => {
+                                            setSelectedBuildingId(e.target.value)
+                                            setSelectedUnitId('')
+                                            setValidationErrors(prev => ({ ...prev, building: undefined }))
+                                        }}
+                                        disabled={buildingsLoading}
+                                        className={`w-full px-3 py-2 rounded-xl bg-white/60 border ${
+                                            validationErrors.building ? 'border-red-400' : 'border-white/50 focus:border-resident-main'
+                                        } outline-none text-xs text-slate-800 transition-all`}
+                                    >
+                                        <option value="">{buildingsLoading ? 'Loading...' : 'Select building'}</option>
+                                        {buildings.map(b => (
+                                            <option key={b.id} value={b.id}>{b.name}</option>
+                                        ))}
+                                    </select>
+                                    {validationErrors.building && <p className="mt-0.5 text-[10px] text-red-500 font-semibold">{validationErrors.building}</p>}
+                                </div>
+                                <div>
+                                    <label className="block text-[11px] font-bold text-slate-600 mb-1">Unit</label>
+                                    <select
+                                        value={selectedUnitId}
+                                        onChange={(e) => {
+                                            setSelectedUnitId(e.target.value)
+                                            setValidationErrors(prev => ({ ...prev, unit: undefined }))
+                                        }}
+                                        disabled={!selectedBuildingId}
+                                        className={`w-full px-3 py-2 rounded-xl bg-white/60 border ${
+                                            validationErrors.unit ? 'border-red-400' : 'border-white/50 focus:border-resident-main'
+                                        } outline-none text-xs text-slate-800 transition-all`}
+                                    >
+                                        <option value="">{selectedBuildingId ? 'Select unit' : 'Select building first'}</option>
+                                        {selectedBuilding?.units.map(u => (
+                                            <option key={u.id} value={u.id}>Unit {u.unit_number} - Floor {u.floor_number}</option>
+                                        ))}
+                                    </select>
+                                    {validationErrors.unit && <p className="mt-0.5 text-[10px] text-red-500 font-semibold">{validationErrors.unit}</p>}
+                                </div>
+                            </div>
+                        )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
