@@ -5,6 +5,7 @@ import { useManagerPolls } from '@/View/hooks/useManagerPolls'
 import { useCreatePoll } from '@/View/hooks/useCreatePoll'
 import { usePollDetail } from '@/View/hooks/usePollDetail'
 import { usePollResults } from '@/View/hooks/usePollResults'
+import { useClosePoll } from '@/View/hooks/useClosePoll'
 import { useAuth } from '@/View/hooks/useAuth'
 import { CreatePollForm } from '@/View/components/feature/poll/CreatePollForm'
 import { PollCard } from '@/View/components/feature/poll/PollCard'
@@ -16,6 +17,7 @@ export function Polls() {
   const { submitPoll, isSubmitting, error: createError } = useCreatePoll()
   const { poll: selectedPoll, fetchPoll, clearPoll } = usePollDetail()
   const { results, isLoading: isLoadingResults, fetchResults, clearResults } = usePollResults()
+  const { closePoll, isClosing, error: closeError } = useClosePoll()
   const [selectedPollId, setSelectedPollId] = useState<number | null>(null)
 
   const handleCreatePoll = async (data: { question: string; description: string; options: string[] }) => {
@@ -41,6 +43,17 @@ export function Polls() {
     setSelectedPollId(null)
     clearPoll()
     clearResults()
+  }
+
+  const handleClosePoll = async (pollId: number): Promise<import('@/Domain/Entities/Poll').Poll | null> => {
+    const closed = await closePoll(pollId)
+    if (closed) {
+      setSelectedPollId(null)
+      clearPoll()
+      clearResults()
+      refetch()
+    }
+    return closed
   }
 
   return (
@@ -102,6 +115,9 @@ export function Polls() {
         isLoadingResults={isLoadingResults}
         onFetchResults={fetchResults}
         onClearResults={clearResults}
+        onClosePoll={handleClosePoll}
+        isClosingPoll={isClosing}
+        closeError={closeError}
       />
     </div>
   )
