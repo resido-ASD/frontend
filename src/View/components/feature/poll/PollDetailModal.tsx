@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { X, Vote, Calendar, BarChart3, Loader2 } from 'lucide-react'
+import { X, Vote, Calendar, BarChart3, Loader2, Lock } from 'lucide-react'
 import type { Poll, PollResults } from '@/Domain/Entities/Poll'
 import { formatRequestDate } from '@/utils/formatters'
 import { useEffect } from 'react'
@@ -12,6 +12,9 @@ interface PollDetailModalProps {
   isLoadingResults: boolean
   onFetchResults: (pollId: number) => void
   onClearResults: () => void
+  onClosePoll?: (pollId: number) => Promise<Poll | null>
+  isClosingPoll?: boolean
+  closeError?: string | null
 }
 
 export const PollDetailModal: React.FC<PollDetailModalProps> = ({
@@ -22,6 +25,9 @@ export const PollDetailModal: React.FC<PollDetailModalProps> = ({
   isLoadingResults,
   onFetchResults,
   onClearResults,
+  onClosePoll,
+  isClosingPoll,
+  closeError,
 }) => {
   useEffect(() => {
     if (isOpen && poll) {
@@ -30,7 +36,7 @@ export const PollDetailModal: React.FC<PollDetailModalProps> = ({
     return () => {
       if (!isOpen) onClearResults()
     }
-  }, [isOpen, poll, onFetchResults, onClearResults, onFetchResults])
+  }, [isOpen, poll, onFetchResults, onClearResults])
 
   if (!isOpen || !poll) return null
 
@@ -123,6 +129,27 @@ export const PollDetailModal: React.FC<PollDetailModalProps> = ({
             </div>
           )}
         </div>
+
+        {isOpenStatus && onClosePoll && (
+          <div className="pt-2 border-t border-slate-100">
+            {closeError && (
+              <p className="text-xs text-red-500 mb-2">{closeError}</p>
+            )}
+            <button
+              type="button"
+              onClick={() => onClosePoll(poll.id)}
+              disabled={isClosingPoll}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100 transition-colors disabled:opacity-50"
+            >
+              {isClosingPoll ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Lock size={16} />
+              )}
+              {isClosingPoll ? 'Closing...' : 'Close Poll'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
