@@ -62,6 +62,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             path: '/announcements',
           },
           {
+            id: 'polls',
+            label: 'Polls',
+            icon: Vote,
+            path: '/polls',
+          },
+          {
             id: 'contacts',
             label: 'Contacts',
             icon: Users,
@@ -214,16 +220,16 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
         </div>
       </aside>
 
-      <nav className="md:hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 z-40">
-        <div className={`${config.mainColor} rounded-full p-3 flex justify-center gap-3 shadow-3d`}>
+      <nav className="md:hidden fixed bottom-4 left-1/2 transform -translate-x-1/2 z-40">
+        <div className={`${config.mainColor} rounded-full px-2 py-1.5 flex justify-center gap-1.5 shadow-3d`}>
           <button
             onClick={() => navigate('/')}
-            className={`flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200 ${
+            className={`flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 ${
               location.pathname === '/' ? config.contentColor : 'text-white'
             } ${location.pathname === '/' ? config.textColor : ''} hover:scale-110 active:scale-90 cursor-pointer`}
             aria-label="Home"
           >
-            <Home size={20} strokeWidth={1.8} />
+            <Home size={16} strokeWidth={1.8} />
           </button>
 
           {navItems.map((item) => {
@@ -233,12 +239,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
               <button
                 key={item.id}
                 onClick={() => navigate(item.path)}
-                className={`relative flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200 ${
+                className={`relative flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 ${
                   active ? config.contentColor : 'text-white'
                 } ${active ? config.textColor : ''} hover:scale-110 active:scale-90 cursor-pointer`}
                 aria-label={item.label}
               >
-                <Icon size={20} strokeWidth={1.8} />
+                <Icon size={16} strokeWidth={1.8} />
                 {item.id === 'charges' && role === UserRole.RESIDENT && unpaidCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none px-1">
                     {unpaidCount}
