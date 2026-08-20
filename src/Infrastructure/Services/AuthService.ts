@@ -1,62 +1,102 @@
-import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, IAuthService } from '@/Domain/Services/Interface/IAuthService'
-import type { User } from '@/Domain/Entities/User'
-import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
+import type {
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    RegisterResponse,
+    IAuthService
+} from '@/Domain/Services/Interface/IAuthService'
+import type {User} from '@/Domain/Entities/User'
+import {httpClient} from '@/Infrastructure/Configuration/HttpClient'
 
 export class AuthService implements IAuthService {
-  async login(data: LoginRequest): Promise<LoginResponse> {
-    const response = await httpClient.post<LoginResponse>('/auth/login/', data)
 
-    const { access, refresh, user } = response.data
+    async fetchCurrentUser(): Promise<User> {
+        const response = await httpClient.get('/auth/me/')
+        const data = response.data
 
-    localStorage.setItem('access_token', access)
-    localStorage.setItem('refresh_token', refresh)
+        const mappedUser: User = {
+            id: data.id,
+            username: data.username,
+            email: data.email,
+            role: data.role,
+            firstName: data.first_name,
+            lastName: data.last_name,
+            managed_buildings: data.managed_buildings || [],
+            active_residency: data.active_residency || null,
+        }
 
-    const mappedUser: User = {
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      role: user.role,
-      firstName: user.first_name,
-      lastName: user.last_name,
+        localStorage.setItem('user', JSON.stringify(mappedUser))
+        return mappedUser
     }
-    localStorage.setItem('user', JSON.stringify(mappedUser))
 
-    return response.data
-  }
+    async login(data: LoginRequest): Promise<LoginResponse> {
+        const response = await httpClient.post<LoginResponse>('/auth/login/', data)
 
-  async register(data: RegisterRequest): Promise<RegisterResponse> {
-    const response = await httpClient.post<RegisterResponse>('/auth/register/', data)
-    return response.data
-  }
+        const {access, refresh, user} = response.data
 
-  async logout(): Promise<void> {
-    const refresh = localStorage.getItem('refresh_token')
+        localStorage.setItem('access_token', access)
+        localStorage.setItem('refresh_token', refresh)
 
-    try {
-      if (refresh) {
-        await httpClient.post('/auth/logout/', { refresh })
-      }
-    } catch {
-    } finally {
-      localStorage.removeItem('access_token')
-      localStorage.removeItem('refresh_token')
-      localStorage.removeItem('user')
+        const mappedUser: User = {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            firstName: user.first_name,
+            lastName: user.last_name,
+        }
+        localStorage.setItem('user', JSON.stringify(mappedUser))
+
+        try {
+            await this.fetchCurrentUser()
+        } catch {
+
+        }
+
+        return response.data
     }
-  }
 
-  getToken(): string | null {
-    return localStorage.getItem('access_token')
-  }
-
-  getUser(): User | null {
-    const stored = localStorage.getItem('user')
-    if (!stored) return null
-    try {
-      return JSON.parse(stored)
-    } catch {
-      return null
+    async register(data: RegisterRequest): Promise<RegisterResponse> {
+        const response = await httpClient.post<RegisterResponse>('/auth/register/', data)
+        return response.data
     }
-  }
+
+    async logout(): Promise<void> {
+        const refresh = localStorage.getItem('refresh_token')
+
+        try {
+            if (refresh) {
+                await httpClient.post('/auth/logout/', {refresh})
+            }
+        } catch {
+        } finally {
+            localStorage.removeItem('access_token')
+            localStorage.removeItem('refresh_token')
+            localStorage.removeItem('user')
+        }
+    }
+
+    getToken(): string | null {
+        return localStorage.getItem('access_token')
+    }
+
+    getUser(): User | null {
+        const stored = localStorage.getItem('user')
+        if (!stored) return null
+        try {
+            return JSON.parse(stored)
+        } catch {
+            return null
+        }
+    }
+
+    getManagedBuildingId(): number | null {
+        const user = this.getUser()
+        if (user?.managed_buildings && user.managed_buildings.length > 0){
+            return user.managed_buildings[0].id
+        }
+        return null
+    }
 }
 
 export const authService = new AuthService()

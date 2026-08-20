@@ -1,68 +1,112 @@
-import type { Announcement, CreateAnnouncementDTO } from '@/Domain/Entities/Announcement'
-import type { IAnnouncementService } from '@/Domain/Services/Interface/IAnnouncementService'
-import { AnnouncementStatus } from '@/Domain/Enums/AnnouncementEnums'
+import type {
+    CreateAnnouncementInput,
+    ManagerAnnouncement,
+    ResidentAnnouncement,
+    UpdateAnnouncementInput,
+} from '@/Domain/Entities/Announcement'
 
-const MOCK_ANNOUNCEMENTS: Announcement[] = [
-  {
-    id: 1,
-    title: 'Water shutoff for scheduled maintenance',
-    description:
-      'The water supply for the whole building will be shut off on Thursday from 10:00 AM to 2:00 PM for scheduled pipe maintenance. Please store enough water in advance.',
-    status: AnnouncementStatus.PUBLISHED,
-    published_at: '2026-08-10T08:30:00Z',
-    created_at: '2026-08-10T08:00:00Z',
-    updated_at: '2026-08-10T08:30:00Z',
-    created_by: { id: 1, firstName: 'Sara', lastName: 'Ahmadi' },
-  },
-  {
-    id: 2,
-    title: 'Annual fire safety inspection',
-    description:
-      'The fire safety inspection team will visit all units on Monday between 9:00 AM and 1:00 PM. Please make sure someone is present or coordinate access with the management office in advance.',
-    status: AnnouncementStatus.PUBLISHED,
-    published_at: '2026-08-07T12:00:00Z',
-    created_at: '2026-08-07T11:30:00Z',
-    updated_at: '2026-08-07T12:00:00Z',
-    created_by: { id: 1, firstName: 'Sara', lastName: 'Ahmadi' },
-  },
-  {
-    id: 3,
-    title: 'Parking lot repainting this weekend',
-    description:
-      'The underground parking lot lines will be repainted this weekend. Vehicles must be moved out by 8:00 AM Saturday and can return after 6:00 PM Sunday.',
-    status: AnnouncementStatus.PUBLISHED,
-    published_at: '2026-08-02T09:15:00Z',
-    created_at: '2026-08-02T09:00:00Z',
-    updated_at: '2026-08-02T09:15:00Z',
-    created_by: { id: 1, firstName: 'Sara', lastName: 'Ahmadi' },
-  },
-]
+import type {IAnnouncementService} from '@/Domain/Services/Interface/IAnnouncementService'
 
-const getPublishTimestamp = (announcement: Announcement): number =>
-  new Date(announcement.published_at ?? announcement.created_at).getTime()
+import {httpClient} from '@/Infrastructure/Configuration/HttpClient'
 
-class AnnouncementService implements IAnnouncementService {
-  private announcements: Announcement[] = []
+import type {
+    ApiCreateAnnouncementRequest,
+    ApiManagerAnnouncement,
+    ApiResidentAnnouncement,
+    ApiUpdateAnnouncementRequest,
+} from '@/Infrastructure/Interfaces/AnnouncementDto'
 
-  async list(): Promise<Announcement[]> {
-    return [...this.announcements, ...MOCK_ANNOUNCEMENTS]
-      .filter((announcement) => announcement.status === AnnouncementStatus.PUBLISHED)
-      .sort((a, b) => getPublishTimestamp(b) - getPublishTimestamp(a))
-  }
+export class AnnouncementService implements IAnnouncementService {
+    // Manager Endpoints
 
-  async createAnnouncement(data: CreateAnnouncementDTO): Promise<Announcement> {
-    const newAnnouncement: Announcement = {
-      id: Date.now(),
-      title: data.title,
-      description: data.description,
-      status: AnnouncementStatus.PUBLISHED,
-      published_at: data.created_at,
-      created_at: data.created_at,
-      updated_at: data.created_at,
+    async listManaged(): Promise<ManagerAnnouncement[]> {
+        const response =
+            await httpClient.get<ApiManagerAnnouncement[]>('/announcements/')
+
+        return response.data
     }
-    this.announcements.unshift(newAnnouncement)
-    return newAnnouncement
-  }
+
+    async getManaged(
+        announcementId: number
+    ): Promise<ManagerAnnouncement> {
+        const response =
+            await httpClient.get<ApiManagerAnnouncement>(
+                `/announcements/${announcementId}/`
+            )
+
+        return response.data
+    }
+
+    async createAnnouncement(
+        data: CreateAnnouncementInput
+    ): Promise<ManagerAnnouncement> {
+        const payload: ApiCreateAnnouncementRequest = {
+            building_id: data.building_id,
+            title: data.title,
+            content: data.content,
+        }
+
+        const response =
+            await httpClient.post<ApiManagerAnnouncement>(
+                '/announcements/',
+                payload
+            )
+
+        return response.data
+    }
+
+    async updateAnnouncement(
+        announcementId: number,
+        data: UpdateAnnouncementInput
+    ): Promise<ManagerAnnouncement> {
+        const payload: ApiUpdateAnnouncementRequest = {}
+
+        if (data.title !== undefined) {
+            payload.title = data.title
+        }
+
+        if (data.content !== undefined) {
+            payload.content = data.content
+        }
+
+        const response =
+            await httpClient.patch<ApiManagerAnnouncement>(
+                `/announcements/${announcementId}/`,
+                payload
+            )
+
+        return response.data
+    }
+
+    async deleteAnnouncement(
+        announcementId: number
+    ): Promise<void> {
+        await httpClient.delete(
+            `/announcements/${announcementId}/`
+        )
+    }
+
+    // Resident Endpoints
+
+    async listFeed(): Promise<ResidentAnnouncement[]> {
+        const response =
+            await httpClient.get<ApiResidentAnnouncement[]>(
+                '/announcements/feed/'
+            )
+
+        return response.data
+    }
+
+    async getFeedItem(
+        announcementId: number
+    ): Promise<ResidentAnnouncement> {
+        const response =
+            await httpClient.get<ApiResidentAnnouncement>(
+                `/announcements/feed/${announcementId}/`
+            )
+
+        return response.data
+    }
 }
 
 export const announcementService = new AnnouncementService()
