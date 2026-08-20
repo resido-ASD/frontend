@@ -15,5 +15,5 @@ export interface User {
   active_residency?: {
     building?: BuildingInfo
     unit?: {id: number; unit_number: string}
-  }
+  } | null
 }
