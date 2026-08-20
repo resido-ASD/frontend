@@ -18,6 +18,13 @@ export class ContactService implements IContactService {
     const response = await httpClient.get<ApiContact[]>('/messenger/contacts/')
     return response.data.map(mapContact)
   }
+
+  async search(query: string): Promise<User[]> {
+    const response = await httpClient.get<ApiContact[]>('/messenger/users/search/', {
+      params: { q: query },
+    })
+    return response.data.map(mapContact)
+  }
 }
 
 export const contactService = new ContactService()

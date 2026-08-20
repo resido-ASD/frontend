@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from '@/Domain/Entities/User'
 import { GetContactsUseCase } from '@/Application/UseCases/GetContactsUseCase'
 import { contactService } from '@/Infrastructure/Services/ContactService'
@@ -17,6 +17,8 @@ export function useContacts() {
   const [contacts, setContacts] = useState<User[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
 
   const fetchContacts = useCallback(async () => {
     setIsLoading(true)
@@ -36,10 +38,36 @@ export function useContacts() {
     void fetchContacts()
   }, [fetchContacts])
 
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      void fetchContacts()
+      return
+    }
+
+    setIsLoading(true)
+    setError(null)
+
+    clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const result = await contactService.search(searchQuery.trim())
+        setContacts(result)
+      } catch (err: unknown) {
+        setError(getErrorMessage(err))
+      } finally {
+        setIsLoading(false)
+      }
+    }, 400)
+
+    return () => clearTimeout(debounceRef.current)
+  }, [searchQuery, fetchContacts])
+
   return {
     contacts,
     isLoading,
     error,
     refetch: fetchContacts,
+    searchQuery,
+    setSearchQuery,
   }
 }
