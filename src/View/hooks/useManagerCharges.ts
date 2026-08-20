@@ -19,6 +19,7 @@ const getErrorMessage = (error: unknown): string => {
 export function useManagerCharges() {
   const [charges, setCharges] = useState<ChargeItem[]>([])
   const [buildingId, setBuildingId] = useState<number | null>(null)
+  const [buildingName, setBuildingName] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isMarkingPaid, setIsMarkingPaid] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,6 +38,7 @@ export function useManagerCharges() {
 
       const id = wallets[0].buildingId
       setBuildingId(id)
+      setBuildingName(wallets[0].buildingName)
 
       const result = await getChargesUseCase.executeForBuilding(id)
       setCharges(result)
@@ -64,6 +66,7 @@ export function useManagerCharges() {
   return {
     charges,
     buildingId,
+    buildingName,
     isLoading,
     isMarkingPaid,
     error,
