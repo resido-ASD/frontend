@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { PollResults } from '@/Domain/Entities/Poll'
 import { GetManagerPollResultsUseCase } from '@/Application/UseCases/GetManagerPollResultsUseCase'
 import { pollService } from '@/Infrastructure/Services/PollService'
@@ -10,7 +10,7 @@ export function usePollResults() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchResults = async (pollId: number) => {
+  const fetchResults = useCallback(async (pollId: number) => {
     setIsLoading(true)
     setError(null)
     try {
@@ -21,9 +21,9 @@ export function usePollResults() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [])
 
-  const clearResults = () => setResults(null)
+  const clearResults = useCallback(() => setResults(null), [])
 
   return {
     results,
