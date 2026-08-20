@@ -41,6 +41,8 @@ export function Login() {
 
             if (role === 'service_worker') {
                 window.location.href = '/tasks'
+            } else if (role === 'manager' && response.user.manager_approval_status === 'pending') {
+                window.location.href = '/dashboard'
             } else {
                 window.location.href = '/dashboard'
             }
@@ -63,7 +65,6 @@ export function Login() {
                 <div
                     className="w-full max-w-sm bg-white/40 backdrop-blur-md rounded-3xl p-8 shadow-3d border border-white/50">
 
-                    {/* Logo Section without background box */}
                     <div className="flex justify-center mb-6">
                         <img
                             src="src/View/assets/images/resido.png"
