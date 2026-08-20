@@ -38,3 +38,16 @@ export interface CreatePollDTO {
   has_text_box?: boolean
   options: string[]
 }
+
+export interface VoteDTO {
+  option_id: number
+  text_response?: string
+}
+
+export interface VoteResponse {
+  id: number
+  poll_id: number
+  option_id: number
+  text_response: string
+  created_at: string
+}

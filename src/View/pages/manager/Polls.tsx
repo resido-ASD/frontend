@@ -44,7 +44,7 @@ export function Polls() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6 pb-20 md:p-8 md:pb-8 md:pl-48">
+    <div className="flex flex-col gap-6 p-6 pb-28 md:p-8 md:pb-8 md:ml-24">
       <div className="mx-auto w-full max-w-6xl">
         <h1 className="mb-6 text-3xl font-bold text-slate-800">
           Building Polls

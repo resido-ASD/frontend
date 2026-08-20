@@ -33,6 +33,7 @@ export default function App() {
                         <Route path="/charges" element={<ResidentPages.Charges/>}/>
                         <Route path="/reservations" element={<ResidentPages.Reservations/>}/>
                         <Route path="/announcements" element={<ResidentPages.Announcements/>}/>
+                        <Route path="/polls" element={<ResidentPages.Polls/>}/>
                         <Route path="/contacts" element={<Contacts/>}/>
                     </>
                 )
