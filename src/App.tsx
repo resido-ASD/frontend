@@ -6,6 +6,7 @@ import {Home} from '@/View/pages/common/Home'
 import {Login} from '@/View/pages/common/Login'
 import {Register} from "@/View/pages/common/Register.tsx";
 import {WaitingApproval} from '@/View/pages/common/WaitingApproval'
+import {Contacts} from '@/View/pages/common/Contacts'
 import * as ResidentPages from '@/View/pages/resident'
 import * as EmployeePages from '@/View/pages/employee'
 import * as ManagerPages from '@/View/pages/manager'
@@ -32,6 +33,7 @@ export default function App() {
                         <Route path="/charges" element={<ResidentPages.Charges/>}/>
                         <Route path="/reservations" element={<ResidentPages.Reservations/>}/>
                         <Route path="/announcements" element={<ResidentPages.Announcements/>}/>
+                        <Route path="/contacts" element={<Contacts/>}/>
                     </>
                 )
             case UserRole.EMPLOYEE:
@@ -40,6 +42,7 @@ export default function App() {
                         <Route path="/dashboard" element={<EmployeePages.Dashboard/>}/>
                         <Route path="/tasks" element={<EmployeePages.Tasks/>}/>
                         <Route path="/history" element={<EmployeePages.History/>}/>
+                        <Route path="/contacts" element={<Contacts/>}/>
                     </>
                 )
             case UserRole.MANAGER:
@@ -58,6 +61,7 @@ export default function App() {
                         <Route path="/charges" element={<ManagerPages.Charges/>}/>
                         <Route path="/reservations" element={<ManagerPages.Reservations/>}/>
                         <Route path="/announcements" element={<ManagerPages.Announcements/>}/>
+                        <Route path="/contacts" element={<Contacts/>}/>
                     </>
                 )
             default:
