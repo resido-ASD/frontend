@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react'
+import { Search, Users } from 'lucide-react'
 import { useContacts } from '@/View/hooks/useContacts'
 
 const roleLabel: Record<string, string> = {
@@ -8,7 +8,10 @@ const roleLabel: Record<string, string> = {
 }
 
 export function Contacts() {
-  const { contacts, isLoading, error, refetch } = useContacts()
+  const { contacts, isLoading, error, refetch, searchQuery, setSearchQuery } =
+    useContacts()
+
+  const isSearching = searchQuery.trim().length > 0
 
   return (
     <div className="px-4 md:px-6 pb-28 md:pb-6 md:ml-24 pt-2 md:py-8">
@@ -21,6 +24,20 @@ export function Contacts() {
               {contacts.length} items
             </span>
           )}
+        </div>
+
+        <div className="relative mb-5">
+          <Search
+            size={18}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search users..."
+            className="w-full rounded-xl border border-slate-200 bg-white/60 backdrop-blur-md py-2.5 pl-10 pr-4 text-sm text-slate-800 placeholder-slate-400 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          />
         </div>
 
         {isLoading && (
@@ -48,7 +65,16 @@ export function Contacts() {
           </div>
         )}
 
-        {!isLoading && !error && contacts.length === 0 && (
+        {!isLoading && !error && contacts.length === 0 && isSearching && (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/40 p-8 text-center">
+            <Search size={22} className="mx-auto mb-2 text-slate-400" />
+            <p className="text-sm font-medium text-slate-600">
+              No users found for "{searchQuery}"
+            </p>
+          </div>
+        )}
+
+        {!isLoading && !error && contacts.length === 0 && !isSearching && (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white/40 p-8 text-center">
             <Users size={22} className="mx-auto mb-2 text-slate-400" />
             <p className="text-sm font-medium text-slate-600">
