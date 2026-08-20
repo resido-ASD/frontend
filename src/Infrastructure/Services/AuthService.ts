@@ -3,13 +3,13 @@ import type {
     LoginResponse,
     RegisterRequest,
     RegisterResponse,
-    IAuthService
+    IAuthService,
 } from '@/Domain/Services/Interface/IAuthService'
-import type {User} from '@/Domain/Entities/User'
-import {httpClient} from '@/Infrastructure/Configuration/HttpClient'
+
+import type { User } from '@/Domain/Entities/User'
+import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
 
 export class AuthService implements IAuthService {
-
     async fetchCurrentUser(): Promise<User> {
         const response = await httpClient.get('/auth/me/')
         const data = response.data
@@ -21,18 +21,22 @@ export class AuthService implements IAuthService {
             role: data.role,
             firstName: data.first_name,
             lastName: data.last_name,
-            managed_buildings: data.managed_buildings || [],
-            active_residency: data.active_residency || null,
+            managed_buildings: data.managed_buildings ?? [],
+            active_residency: data.active_residency ?? null,
         }
 
         localStorage.setItem('user', JSON.stringify(mappedUser))
+
         return mappedUser
     }
 
     async login(data: LoginRequest): Promise<LoginResponse> {
-        const response = await httpClient.post<LoginResponse>('/auth/login/', data)
+        const response = await httpClient.post<LoginResponse>(
+            '/auth/login/',
+            data
+        )
 
-        const {access, refresh, user} = response.data
+        const { access, refresh, user } = response.data
 
         localStorage.setItem('access_token', access)
         localStorage.setItem('refresh_token', refresh)
@@ -45,19 +49,30 @@ export class AuthService implements IAuthService {
             firstName: user.first_name,
             lastName: user.last_name,
         }
+
         localStorage.setItem('user', JSON.stringify(mappedUser))
 
         try {
             await this.fetchCurrentUser()
-        } catch {
+        } catch (error) {
+            localStorage.removeItem('access_token')
+            localStorage.removeItem('refresh_token')
+            localStorage.removeItem('user')
 
+            throw error
         }
 
         return response.data
     }
 
-    async register(data: RegisterRequest): Promise<RegisterResponse> {
-        const response = await httpClient.post<RegisterResponse>('/auth/register/', data)
+    async register(
+        data: RegisterRequest
+    ): Promise<RegisterResponse> {
+        const response = await httpClient.post<RegisterResponse>(
+            '/auth/register/',
+            data
+        )
+
         return response.data
     }
 
@@ -66,9 +81,10 @@ export class AuthService implements IAuthService {
 
         try {
             if (refresh) {
-                await httpClient.post('/auth/logout/', {refresh})
+                await httpClient.post('/auth/logout/', {
+                    refresh,
+                })
             }
-        } catch {
         } finally {
             localStorage.removeItem('access_token')
             localStorage.removeItem('refresh_token')
@@ -81,10 +97,14 @@ export class AuthService implements IAuthService {
     }
 
     getUser(): User | null {
-        const stored = localStorage.getItem('user')
-        if (!stored) return null
+        const storedUser = localStorage.getItem('user')
+
+        if (!storedUser) {
+            return null
+        }
+
         try {
-            return JSON.parse(stored)
+            return JSON.parse(storedUser) as User
         } catch {
             return null
         }
@@ -92,10 +112,10 @@ export class AuthService implements IAuthService {
 
     getManagedBuildingId(): number | null {
         const user = this.getUser()
-        if (user?.managed_buildings && user.managed_buildings.length > 0){
-            return user.managed_buildings[0].id
-        }
-        return null
+
+        const managedBuilding = user?.managed_buildings?.[0]
+
+        return managedBuilding?.id ?? null
     }
 }
 
