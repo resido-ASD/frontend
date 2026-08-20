@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from '@/Domain/Entities/User'
 import type { Message } from '@/Domain/Entities/Conversation'
 import { messengerService } from '@/Infrastructure/Services/MessengerService'
+import { useUnreadMessagesStore } from '@/stores/unreadMessages'
 
 const POLL_INTERVAL = 5000
 
@@ -49,6 +50,7 @@ export function useMessenger(currentUser: User | null) {
       const msgs = await messengerService.listMessages(conversation.id)
       setMessages(msgs)
       await messengerService.markRead(conversation.id)
+      useUnreadMessagesStore.getState().markConversationRead(conversation.id)
 
       stopPoll()
       pollRef.current = setInterval(() => {

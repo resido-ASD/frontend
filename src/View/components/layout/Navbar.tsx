@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 import { useUnpaidChargesStore } from '@/stores/unpaidCharges'
+import { useUnreadMessagesStore } from '@/stores/unreadMessages'
 
 interface NavbarProps {
   role: UserRole
@@ -23,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
   const location = useLocation()
   const navigate = useNavigate()
   const unpaidCount = useUnpaidChargesStore((s) => s.count)
+  const unreadMessages = useUnreadMessagesStore((s) => s.totalUnread)
 
   const getNavItems = () => {
     switch (role) {
@@ -190,6 +192,11 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
                       {unpaidCount}
                     </span>
                   )}
+                  {item.id === 'contacts' && unreadMessages > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none px-1">
+                      {unreadMessages}
+                    </span>
+                  )}
                   <div className="absolute left-full ml-3 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                     {item.label}
                   </div>
@@ -228,6 +235,11 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
                 {item.id === 'charges' && role === UserRole.RESIDENT && unpaidCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none px-1">
                     {unpaidCount}
+                  </span>
+                )}
+                {item.id === 'contacts' && unreadMessages > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none px-1">
+                    {unreadMessages}
                   </span>
                 )}
               </button>
