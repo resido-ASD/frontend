@@ -15,6 +15,7 @@ export interface LoginResponse {
     email: string
     username: string
     role: 'resident' | 'service_worker' | 'manager'
+    manager_approval_status: 'pending' | 'approved' | 'rejected' | null
   }
 }
 
