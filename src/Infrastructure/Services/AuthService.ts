@@ -18,6 +18,7 @@ export class AuthService implements IAuthService {
       role: user.role,
       firstName: user.first_name,
       lastName: user.last_name,
+      managerApprovalStatus: user.manager_approval_status,
     }
     localStorage.setItem('user', JSON.stringify(mappedUser))
 
