@@ -8,7 +8,8 @@ import {
   Receipt,
   CalendarCheck,
   Megaphone,
-  Bell
+  Bell,
+  Users
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 import { useUnpaidChargesStore } from '@/stores/unpaidCharges'
@@ -57,6 +58,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             icon: Bell,
             path: '/announcements',
           },
+          {
+            id: 'contacts',
+            label: 'Contacts',
+            icon: Users,
+            path: '/contacts',
+          },
         ]
       case UserRole.MANAGER:
         return [
@@ -90,6 +97,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             icon: Megaphone,
             path: '/announcements',
           },
+          {
+            id: 'contacts',
+            label: 'Contacts',
+            icon: Users,
+            path: '/contacts',
+          },
         ]
       case UserRole.EMPLOYEE:
         return [
@@ -110,6 +123,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             label: 'History',
             icon: History,
             path: '/history',
+          },
+          {
+            id: 'contacts',
+            label: 'Contacts',
+            icon: Users,
+            path: '/contacts',
           },
         ]
       default:
