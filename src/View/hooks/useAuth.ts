@@ -15,11 +15,13 @@ export const useAuth = () => {
     try {
       return await authService.register(data)
     } catch (err: any) {
+      const data_ = err.response?.data
       const message =
-        err.response?.data?.detail ||
-        err.response?.data?.message||
+        data_?.detail ||
+        data_?.message ||
         'Registration failed. Please check your inputs.'
       setError(message)
+      err.fieldErrors = data_ && typeof data_ === 'object' ? data_ : {}
       throw err
     } finally {
       setIsLoading(false)

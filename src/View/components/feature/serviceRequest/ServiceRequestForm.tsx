@@ -1,12 +1,22 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Loader2, Send } from 'lucide-react'
 import { FormInput } from '@/View/components/common/FormInput'
 import { FormTextarea } from '@/View/components/common/FormTextarea'
 import { useServiceRequestForm } from '@/View/hooks/useServiceRequestForm'
+import { useBuildingOptions } from '@/View/hooks/useBuildingOptions'
 
 export const ServiceRequestForm: React.FC = () => {
   const { form, setField, errors, isSubmitting, successMessage, submit } =
     useServiceRequestForm()
+  const { buildings, loading: buildingsLoading } = useBuildingOptions()
+
+  const selectedBuilding = buildings.find(b => b.id === Number(form.buildingId))
+
+  useEffect(() => {
+    if (form.buildingId) {
+      setField('unitId', '')
+    }
+  }, [form.buildingId])
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -45,27 +55,49 @@ export const ServiceRequestForm: React.FC = () => {
         disabled={isSubmitting}
       />
 
-      <FormInput
-        label="Building ID"
-        name="buildingId"
-        type="number"
-        placeholder="Enter building ID"
-        value={form.buildingId}
-        onChange={(value) => setField('buildingId', value)}
-        error={errors.building_id}
-        disabled={isSubmitting}
-      />
+      <div className="mb-3">
+        <label className="block text-xs md:text-sm font-medium text-slate-700 mb-1">
+          Building
+        </label>
+        <select
+          value={form.buildingId}
+          onChange={(e) => setField('buildingId', e.target.value)}
+          disabled={isSubmitting || buildingsLoading}
+          className={`w-full px-3 py-2 md:px-4 md:py-3 rounded-xl bg-white/60 border outline-none text-sm text-slate-800 transition-all disabled:opacity-60 ${
+            errors.building_id
+              ? 'border-red-400 focus:border-red-400'
+              : 'border-white/50 focus:border-resident-main'
+          }`}
+        >
+          <option value="">{buildingsLoading ? 'Loading buildings...' : 'Select a building'}</option>
+          {buildings.map(b => (
+            <option key={b.id} value={b.id}>{b.name}</option>
+          ))}
+        </select>
+        {errors.building_id && <p className="mt-1 text-xs text-red-500">{errors.building_id}</p>}
+      </div>
 
-      <FormInput
-        label="Unit ID (Optional)"
-        name="unitId"
-        type="number"
-        placeholder="Enter unit ID"
-        value={form.unitId}
-        onChange={(value) => setField('unitId', value)}
-        error={errors.unit_id}
-        disabled={isSubmitting}
-      />
+      <div className="mb-3">
+        <label className="block text-xs md:text-sm font-medium text-slate-700 mb-1">
+          Unit (Optional)
+        </label>
+        <select
+          value={form.unitId}
+          onChange={(e) => setField('unitId', e.target.value)}
+          disabled={isSubmitting || !form.buildingId}
+          className={`w-full px-3 py-2 md:px-4 md:py-3 rounded-xl bg-white/60 border outline-none text-sm text-slate-800 transition-all disabled:opacity-60 ${
+            errors.unit_id
+              ? 'border-red-400 focus:border-red-400'
+              : 'border-white/50 focus:border-resident-main'
+          }`}
+        >
+          <option value="">{form.buildingId ? 'Select a unit (optional)' : 'Select a building first'}</option>
+          {selectedBuilding?.units.map(u => (
+            <option key={u.id} value={u.id}>Unit {u.unit_number} - Floor {u.floor_number}</option>
+          ))}
+        </select>
+        {errors.unit_id && <p className="mt-1 text-xs text-red-500">{errors.unit_id}</p>}
+      </div>
 
       <FormTextarea
         label="Description"

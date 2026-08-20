@@ -25,7 +25,19 @@ export class AuthService implements IAuthService {
   }
 
   async register(data: RegisterRequest): Promise<RegisterResponse> {
-    const response = await httpClient.post<RegisterResponse>('/auth/register/', data)
+    const payload: Record<string, unknown> = {
+      first_name: data.first_name,
+      last_name: data.last_name,
+      email: data.email,
+      username: data.username,
+      role: data.role,
+      password: data.password,
+      password_confirm: data.password_confirm,
+    }
+    if (data.unit_id != null) {
+      payload.unit_id = data.unit_id
+    }
+    const response = await httpClient.post<RegisterResponse>('/auth/register/', payload)
     return response.data
   }
 

@@ -38,6 +38,7 @@ export const PaymentMethod = {
   SPLIT_EQUALLY: 'split_equally',
   REQUESTER_CHARGE: 'requester_charge',
   BUILDING_WALLET: 'building_wallet',
+  MONTHLY_CHARGE: 'monthly_charge',
 } as const
 
 interface BadgeConfig {
@@ -64,6 +65,12 @@ export const paymentMethodConfig: Record<string, BadgeConfig> = {
     label: 'Paid from building wallet',
     color: 'text-emerald-700',
     bgColor: 'bg-emerald-100',
+    borderColor: 'border-transparent',
+  },
+  monthly_charge: {
+    label: 'Monthly charge',
+    color: 'text-cyan-700',
+    bgColor: 'bg-cyan-100',
     borderColor: 'border-transparent',
   },
 }
