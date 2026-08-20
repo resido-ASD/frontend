@@ -3,11 +3,12 @@ import { renderHook, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import type { User } from '@/Domain/Entities/User'
 
-const { getUserMock, registerMock, loginMock, logoutMock } = vi.hoisted(() => ({
+const { getUserMock, registerMock, loginMock, logoutMock, getTokenMock } = vi.hoisted(() => ({
     getUserMock: vi.fn(),
     registerMock: vi.fn(),
     loginMock: vi.fn(),
     logoutMock: vi.fn(),
+    getTokenMock: vi.fn().mockReturnValue(null),
 }))
 
 vi.mock('@/Infrastructure/Services/AuthService', () => ({
@@ -16,6 +17,7 @@ vi.mock('@/Infrastructure/Services/AuthService', () => ({
         register: registerMock,
         login: loginMock,
         logout: logoutMock,
+        getToken: getTokenMock,
     },
 }))
 
@@ -36,6 +38,7 @@ describe('useAuth', () => {
         registerMock.mockReset()
         loginMock.mockReset()
         logoutMock.mockReset()
+        getTokenMock.mockReturnValue(null)
     })
 
     it('initializes state based on stored user', () => {
