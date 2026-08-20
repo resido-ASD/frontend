@@ -23,6 +23,11 @@ export class PollService implements IPollService {
     return response.data
   }
 
+  async closePoll(pollId: number): Promise<Poll> {
+    const response = await httpClient.post<Poll>(`/polls/${pollId}/close/`)
+    return response.data
+  }
+
   async listResidentPolls(): Promise<Poll[]> {
     const response = await httpClient.get<Poll[]>('/polls/feed/')
     return response.data
