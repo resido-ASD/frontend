@@ -2,6 +2,7 @@ import { Search, Users } from 'lucide-react'
 import { useContacts } from '@/View/hooks/useContacts'
 import { useMessenger } from '@/View/hooks/useMessenger'
 import { useAuth } from '@/View/hooks/useAuth'
+import { useUnreadMessagesStore } from '@/stores/unreadMessages'
 import { ChatBox } from '@/View/components/feature/chat/ChatBox'
 
 const roleLabel: Record<string, string> = {
@@ -23,6 +24,9 @@ export function Contacts() {
     closeChat,
     send,
   } = useMessenger(currentUser)
+  const unreadConversations = useUnreadMessagesStore((s) => s.conversations)
+  const getUnreadForContact = (contactId: number) =>
+    unreadConversations.find((c) => c.otherUserId === contactId)?.unreadCount ?? 0
 
   const isSearching = searchQuery.trim().length > 0
 
@@ -121,6 +125,12 @@ export function Contacts() {
                       {contact.email}
                     </p>
                   </div>
+
+                  {getUnreadForContact(contact.id) > 0 && (
+                    <span className="min-w-[20px] h-[20px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold flex-shrink-0 px-1">
+                      {getUnreadForContact(contact.id)}
+                    </span>
+                  )}
 
                   <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 flex-shrink-0">
                     {roleLabel[contact.role] ?? contact.role}
