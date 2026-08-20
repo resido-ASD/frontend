@@ -12,5 +12,5 @@ export interface IChargeService {
   listForBuilding(buildingId: number): Promise<ChargeItem[]>
   payCharge(chargeId: number, useWallet: boolean): Promise<void>
   markChargePaid(chargeId: number): Promise<void>
-  createMonthlyCharges(buildingId: number, input: MonthlyChargeInput): Promise<void>
+  createMonthlyCharges(buildingName: string, input: MonthlyChargeInput): Promise<void>
 }

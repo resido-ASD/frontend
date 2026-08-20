@@ -9,8 +9,8 @@ import { ToastStack } from '@/View/components/common/Toast'
 import { formatBudget } from '@/utils/formatters'
 
 export function ManagerCharges() {
-  const { charges, buildingId, isLoading, isMarkingPaid, error, refetch, markPaid } = useManagerCharges()
-  const { create } = useCreateMonthlyCharge(buildingId)
+  const { charges, buildingName, isLoading, isMarkingPaid, error, refetch, markPaid } = useManagerCharges()
+  const { create } = useCreateMonthlyCharge(buildingName)
   const { toasts, showToast, dismissToast } = useToast()
   const [markingId, setMarkingId] = useState<number | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
