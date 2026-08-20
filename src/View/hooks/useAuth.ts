@@ -1,13 +1,31 @@
-import {useState} from 'react'
+import {useState, useEffect} from 'react'
 import type {User} from '@/Domain/Entities/User'
 import type {LoginRequest, RegisterRequest} from '@/Domain/Services/Interface/IAuthService'
 import {authService} from '@/Infrastructure/Services/AuthService'
+import {httpClient} from '@/Infrastructure/Configuration/HttpClient'
 
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(authService.getUser())
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!authService.getToken()) return
+    httpClient.get('/auth/me/').then(({data}) => {
+      const refreshed: User = {
+        id: data.id,
+        username: data.username,
+        email: data.email,
+        role: data.role,
+        firstName: data.first_name,
+        lastName: data.last_name,
+        managerApprovalStatus: data.manager_approval_status,
+      }
+      localStorage.setItem('user', JSON.stringify(refreshed))
+      setUser(refreshed)
+    }).catch(() => {})
+  }, [])
 
   const register = async (data: RegisterRequest) => {
     setIsLoading(true)
@@ -40,6 +58,7 @@ export const useAuth = () => {
         role: response.user.role,
         firstName: response.user.first_name,
         lastName: response.user.last_name,
+        managerApprovalStatus: response.user.manager_approval_status,
       }
       setUser(mappedUser)
       return response
