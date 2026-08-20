@@ -8,7 +8,7 @@ const { getUserMock, registerMock, loginMock, logoutMock, getTokenMock } = vi.ho
     registerMock: vi.fn(),
     loginMock: vi.fn(),
     logoutMock: vi.fn(),
-    getTokenMock: vi.fn().mockReturnValue(null),
+    getTokenMock: vi.fn(),
 }))
 
 vi.mock('@/Infrastructure/Services/AuthService', () => ({
@@ -38,7 +38,7 @@ describe('useAuth', () => {
         registerMock.mockReset()
         loginMock.mockReset()
         logoutMock.mockReset()
-        getTokenMock.mockReturnValue(null)
+        getTokenMock.mockReset()
     })
 
     it('initializes state based on stored user', () => {
