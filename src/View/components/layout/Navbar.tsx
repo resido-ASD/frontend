@@ -9,7 +9,8 @@ import {
   CalendarCheck,
   Megaphone,
   Bell,
-  Users
+  Users,
+  Vote
 } from 'lucide-react'
 import { UserRole, RoleConfig } from '@/Domain/Enums/UserRole'
 import { useUnpaidChargesStore } from '@/stores/unpaidCharges'
@@ -98,6 +99,12 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             label: 'Announcements',
             icon: Megaphone,
             path: '/announcements',
+          },
+          {
+            id: 'polls',
+            label: 'Polls',
+            icon: Vote,
+            path: '/polls',
           },
           {
             id: 'contacts',

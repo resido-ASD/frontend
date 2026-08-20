@@ -13,6 +13,7 @@ export const useAuth = () => {
   useEffect(() => {
     if (!authService.getToken()) return
     httpClient.get('/auth/me/').then(({data}) => {
+      const me = data as { managed_buildings?: { id: number }[] }
       const refreshed: User = {
         id: data.id,
         username: data.username,
@@ -21,6 +22,7 @@ export const useAuth = () => {
         firstName: data.first_name,
         lastName: data.last_name,
         managerApprovalStatus: data.manager_approval_status,
+        buildingId: me.managed_buildings?.[0]?.id,
       }
       localStorage.setItem('user', JSON.stringify(refreshed))
       setUser(refreshed)
