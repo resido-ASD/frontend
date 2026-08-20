@@ -1,4 +1,4 @@
-import type { AnnouncementStatus } from '@/Domain/Enums/AnnouncementEnums'
+import type {AnnouncementStatusValue} from '@/Domain/Enums/AnnouncementEnums'
 
 export interface ApiManagerAnnouncement {
     id: number
@@ -8,7 +8,7 @@ export interface ApiManagerAnnouncement {
     author_username: string
     title: string
     content: string
-    status: AnnouncementStatus
+    status: AnnouncementStatusValue
     published_at: string
     created_at: string
     updated_at: string
@@ -23,8 +23,6 @@ export interface ApiResidentAnnouncement {
     content: string
     published_at: string
     updated_at: string
-    is_read: boolean
-    read_at: string | null
 }
 
 export interface ApiCreateAnnouncementRequest {

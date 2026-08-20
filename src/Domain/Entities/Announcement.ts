@@ -1,4 +1,4 @@
-import type { AnnouncementStatus } from '@/Domain/Enums/AnnouncementEnums'
+import type {AnnouncementStatusValue} from '@/Domain/Enums/AnnouncementEnums'
 
 export interface Announcement {
     id: number
@@ -13,14 +13,11 @@ export interface Announcement {
 
 export interface ManagerAnnouncement extends Announcement {
     author_id: number
-    status: AnnouncementStatus
+    status: AnnouncementStatusValue
     created_at: string
 }
 
-export interface ResidentAnnouncement extends Announcement {
-    is_read: boolean
-    read_at: string | null
-}
+export interface ResidentAnnouncement extends Announcement {}
 
 export interface CreateAnnouncementInput {
     building_id: number
