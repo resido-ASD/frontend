@@ -5,6 +5,7 @@ import {RootLayout} from '@/View/components/layout/RootLayout'
 import {Home} from '@/View/pages/common/Home'
 import {Login} from '@/View/pages/common/Login'
 import {Register} from "@/View/pages/common/Register.tsx";
+import {WaitingApproval} from '@/View/pages/common/WaitingApproval'
 import * as ResidentPages from '@/View/pages/resident'
 import * as EmployeePages from '@/View/pages/employee'
 import * as ManagerPages from '@/View/pages/manager'
@@ -12,10 +13,14 @@ import {UserRole} from '@/Domain/Enums/UserRole'
 import {useAuth} from '@/View/hooks/useAuth'
 import type {UserRole as UserRoleType} from '@/Domain/Enums/UserRole'
 
+const isPendingManager = (user: ReturnType<typeof useAuth>['user']) =>
+    user?.role === 'manager' && user?.managerApprovalStatus === 'pending'
+
 export default function App() {
     const {user, isAuthenticated} = useAuth()
 
     const currentRole = (user?.role || 'resident') as UserRoleType
+    const pending = isPendingManager(user)
 
     const renderRoutes = () => {
         switch (currentRole) {
@@ -38,6 +43,14 @@ export default function App() {
                     </>
                 )
             case UserRole.MANAGER:
+                if (pending) {
+                    return (
+                        <>
+                            <Route path="/waiting-approval" element={<WaitingApproval/>}/>
+                            <Route path="*" element={<Navigate to="/waiting-approval" replace/>}/>
+                        </>
+                    )
+                }
                 return (
                     <>
                         <Route path="/dashboard" element={<ManagerPages.Dashboard/>}/>
@@ -64,9 +77,9 @@ export default function App() {
                     element={
                         isAuthenticated ? (
                             <RootLayout>
-                                <Navbar role={currentRole}/>
+                                {!pending && <Navbar role={currentRole}/>}
                                 <div className="flex-1 w-full" dir="ltr">
-                                    <Header role={currentRole}/>
+                                    {!pending && <Header role={currentRole}/>}
                                     <main>
                                         <Routes>
                                             <Route path="/" element={<Home/>}/>
