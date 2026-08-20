@@ -87,35 +87,46 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
           </div>
         )}
 
-        {!isLoading && !error && messages.map((msg) => {
-          const isOwn = msg.senderId === currentUser?.id
-          return (
-            <div
-              key={msg.id}
-              className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${
-                  isOwn
-                    ? 'bg-blue-600 text-white rounded-br-md'
-                    : 'bg-slate-100 text-slate-800 rounded-bl-md'
-                }`}
-              >
-                <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                <p
-                  className={`text-[10px] mt-1 ${
-                    isOwn ? 'text-blue-200' : 'text-slate-400'
-                  }`}
+        {!isLoading && !error && (() => {
+          const firstUnreadIdx = messages.findIndex((m) => !m.isRead && m.senderId !== currentUser?.id)
+          return messages.map((msg, idx) => {
+            const isOwn = msg.senderId === currentUser?.id
+            return (
+              <React.Fragment key={msg.id}>
+                {idx === firstUnreadIdx && (
+                  <div className="flex items-center gap-2 my-2">
+                    <div className="flex-1 h-px bg-red-300" />
+                    <span className="text-[10px] font-medium text-red-400 whitespace-nowrap">New messages</span>
+                    <div className="flex-1 h-px bg-red-300" />
+                  </div>
+                )}
+                <div
+                  className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                 >
-                  {new Date(msg.sentAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
-              </div>
-            </div>
-          )
-        })}
+                  <div
+                    className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${
+                      isOwn
+                        ? 'bg-blue-600 text-white rounded-br-md'
+                        : 'bg-slate-100 text-slate-800 rounded-bl-md'
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                    <p
+                      className={`text-[10px] mt-1 ${
+                        isOwn ? 'text-blue-200' : 'text-slate-400'
+                      }`}
+                    >
+                      {new Date(msg.sentAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </p>
+                  </div>
+                </div>
+              </React.Fragment>
+            )
+          })
+        })()}
 
         <div ref={messagesEndRef} />
       </div>

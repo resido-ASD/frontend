@@ -31,6 +31,11 @@ const mapConversation = (dto: ApiConversation): Conversation => ({
 })
 
 export class MessengerService implements IMessengerService {
+  async listConversations(): Promise<Conversation[]> {
+    const response = await httpClient.get<ApiConversation[]>('/messenger/conversations/')
+    return response.data.map(mapConversation)
+  }
+
   async getOrCreateConversation(participantId: number): Promise<Conversation> {
     const response = await httpClient.post<ApiConversation>('/messenger/conversations/', {
       participant_id: participantId,
