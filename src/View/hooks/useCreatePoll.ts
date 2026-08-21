@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CreatePollDTO } from '@/Domain/Entities/Poll'
 import { CreatePollUseCase } from '@/Application/UseCases/CreatePollUseCase'
 import { pollService } from '@/Infrastructure/Services/PollService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const createPollUseCase = new CreatePollUseCase(pollService)
 
@@ -15,8 +16,8 @@ export function useCreatePoll() {
     try {
       const created = await createPollUseCase.execute(data)
       return created
-    } catch (err: any) {
-      const message = err?.response?.data?.detail || err?.message || 'Failed to create poll.'
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, 'Failed to create poll.')
       setError(message)
       throw new Error(message)
     } finally {
