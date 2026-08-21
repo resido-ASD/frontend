@@ -25,6 +25,11 @@ export const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
             return
         }
 
+        if (!content.trim()) {
+            setValidationError('Description is required.')
+            return
+        }
+
         setValidationError(null)
 
         try {
