@@ -1,116 +1,197 @@
 import {render, screen, fireEvent} from '@testing-library/react'
 import {describe, it, expect, vi} from 'vitest'
-import {AnnouncementCard} from "@/View/components/feature/announcement/AnnouncementCard.tsx";
-import {UserRole} from '@/Domain/Enums/UserRole'
-import type {Announcement} from '@/Domain/Entities/Announcement'
 
-// Mocking formatters to return a deterministic date string
+import {AnnouncementCard} from '@/View/components/feature/announcement/AnnouncementCard'
+import {UserRole} from '@/Domain/Enums/UserRole'
+import {AnnouncementStatus} from '@/Domain/Enums/AnnouncementEnums'
+
+import type {ManagerAnnouncement, ResidentAnnouncement} from '@/Domain/Entities/Announcement'
+
 vi.mock('@/utils/formatters', () => ({
     formatRequestDate: vi.fn(() => '2026-08-16'),
 }))
 
 describe('AnnouncementCard', () => {
-    const mockAnnouncement: Announcement = {
+    const residentAnnouncement: ResidentAnnouncement = {
         id: 1,
+        building_id: 10,
+        building_name: 'Building A',
+        author_username: 'john_doe',
         title: 'Elevator Maintenance',
-        description: 'Elevator will be down for maintenance.',
-        status: 'published',
-        created_at: '2026-08-16T10:00:00Z',
+        content: 'Elevator will be down for maintenance.',
         published_at: '2026-08-16T10:00:00Z',
-        created_by: {
-            id: 101,
-            firstName: 'John',
-            lastName: 'Doe',
-        },
-    } as Announcement
+        updated_at: '2026-08-16T10:00:00Z',
+    }
+
+    const managerAnnouncement: ManagerAnnouncement = {
+        ...residentAnnouncement,
+        author_id: 101,
+        status: AnnouncementStatus.PUBLISHED,
+        created_at: '2026-08-16T10:00:00Z',
+    }
 
     it('renders announcement title and formatted date correctly', () => {
-        render(<AnnouncementCard announcement={mockAnnouncement} role={UserRole.RESIDENT}/>)
+        render(
+            <AnnouncementCard
+                announcement={residentAnnouncement}
+                role={UserRole.RESIDENT}
+            />
+        )
 
-        expect(screen.getByText('Elevator Maintenance')).toBeInTheDocument()
-        expect(screen.getByText('2026-08-16')).toBeInTheDocument()
+        expect(
+            screen.getByText('Elevator Maintenance')
+        ).toBeInTheDocument()
+
+        expect(
+            screen.getByText('2026-08-16')
+        ).toBeInTheDocument()
     })
 
-    it('displays sender name when role is RESIDENT and created_by exists', () => {
-        render(<AnnouncementCard announcement={mockAnnouncement} role={UserRole.RESIDENT}/>)
+    it('displays author username when role is RESIDENT', () => {
+        render(
+            <AnnouncementCard
+                announcement={residentAnnouncement}
+                role={UserRole.RESIDENT}
+            />
+        )
 
-        expect(screen.getByText('John Doe')).toBeInTheDocument()
+        expect(
+            screen.getByText('john_doe')
+        ).toBeInTheDocument()
     })
 
     it('hides sender name and shows edit/delete action buttons when role is MANAGER', () => {
-        render(<AnnouncementCard announcement={mockAnnouncement} role={UserRole.MANAGER}/>)
+        render(
+            <AnnouncementCard
+                announcement={managerAnnouncement}
+                role={UserRole.MANAGER}
+            />
+        )
 
-        // Sender name should be hidden for manager
-        expect(screen.queryByText('John Doe')).not.toBeInTheDocument()
+        expect(
+            screen.queryByText('john_doe')
+        ).not.toBeInTheDocument()
 
-        // Action buttons should be visible
-        expect(screen.getByTitle('Edit Announcement')).toBeInTheDocument()
-        expect(screen.getByTitle('Delete Announcement')).toBeInTheDocument()
+        expect(
+            screen.getByTitle('Edit Announcement')
+        ).toBeInTheDocument()
+
+        expect(
+            screen.getByTitle('Delete Announcement')
+        ).toBeInTheDocument()
     })
 
     it('does not display edit and delete buttons when role is RESIDENT', () => {
-        render(<AnnouncementCard announcement={mockAnnouncement} role={UserRole.RESIDENT}/>)
+        render(
+            <AnnouncementCard
+                announcement={residentAnnouncement}
+                role={UserRole.RESIDENT}
+            />
+        )
 
-        expect(screen.queryByTitle('Edit Announcement')).not.toBeInTheDocument()
-        expect(screen.queryByTitle('Delete Announcement')).not.toBeInTheDocument()
+        expect(
+            screen.queryByTitle('Edit Announcement')
+        ).not.toBeInTheDocument()
+
+        expect(
+            screen.queryByTitle('Delete Announcement')
+        ).not.toBeInTheDocument()
     })
 
     it('calls onClick handler when "More info" button is clicked', () => {
         const handleClick = vi.fn()
+
         render(
             <AnnouncementCard
-                announcement={mockAnnouncement}
+                announcement={residentAnnouncement}
                 role={UserRole.RESIDENT}
                 onClick={handleClick}
             />
         )
 
-        const moreInfoBtn = screen.getByRole('button', {name: /more info/i})
-        fireEvent.click(moreInfoBtn)
+        const moreInfoButton = screen.getByRole(
+            'button',
+            {name: /more info/i}
+        )
+
+        fireEvent.click(moreInfoButton)
 
         expect(handleClick).toHaveBeenCalledTimes(1)
-        expect(handleClick).toHaveBeenCalledWith(mockAnnouncement)
+
+        expect(handleClick).toHaveBeenCalledWith(
+            residentAnnouncement
+        )
     })
 
-    it('calls onEdit handler and stops event propagation when edit button is clicked', () => {
+    it('calls onEdit handler when edit button is clicked', () => {
         const handleEdit = vi.fn()
         const handleClick = vi.fn()
 
         render(
             <AnnouncementCard
-                announcement={mockAnnouncement}
+                announcement={managerAnnouncement}
                 role={UserRole.MANAGER}
                 onClick={handleClick}
                 onEdit={handleEdit}
             />
         )
 
-        const editBtn = screen.getByTitle('Edit Announcement')
-        fireEvent.click(editBtn)
+        fireEvent.click(
+            screen.getByTitle('Edit Announcement')
+        )
 
         expect(handleEdit).toHaveBeenCalledTimes(1)
-        expect(handleEdit).toHaveBeenCalledWith(mockAnnouncement)
+
+        expect(handleEdit).toHaveBeenCalledWith(
+            managerAnnouncement
+        )
+
         expect(handleClick).not.toHaveBeenCalled()
     })
 
-    it('calls onDelete handler and stops event propagation when delete button is clicked', () => {
+    it('calls onDelete handler when delete button is clicked', () => {
         const handleDelete = vi.fn()
         const handleClick = vi.fn()
 
         render(
             <AnnouncementCard
-                announcement={mockAnnouncement}
+                announcement={managerAnnouncement}
                 role={UserRole.MANAGER}
                 onClick={handleClick}
                 onDelete={handleDelete}
             />
         )
 
-        const deleteBtn = screen.getByTitle('Delete Announcement')
-        fireEvent.click(deleteBtn)
+        fireEvent.click(
+            screen.getByTitle('Delete Announcement')
+        )
 
         expect(handleDelete).toHaveBeenCalledTimes(1)
-        expect(handleDelete).toHaveBeenCalledWith(mockAnnouncement)
+
+        expect(handleDelete).toHaveBeenCalledWith(
+            managerAnnouncement
+        )
+
         expect(handleClick).not.toHaveBeenCalled()
+    })
+
+    it('disables edit action for archived announcements', () => {
+        const archivedAnnouncement: ManagerAnnouncement = {
+            ...managerAnnouncement,
+            status: AnnouncementStatus.ARCHIVED,
+        }
+
+        render(
+            <AnnouncementCard
+                announcement={archivedAnnouncement}
+                role={UserRole.MANAGER}
+            />
+        )
+
+        expect(
+            screen.getByTitle(
+                'Archived announcements cannot be edited'
+            )
+        ).toBeDisabled()
     })
 })
