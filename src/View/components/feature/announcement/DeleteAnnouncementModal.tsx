@@ -1,5 +1,6 @@
-import {createPortal} from 'react-dom'
 import {AlertTriangle, Loader2, X} from 'lucide-react'
+
+import {Modal} from '@/View/components/common/Modal'
 
 import type {DeleteAnnouncementModalProps} from '@/Domain/Types/AnnouncementTypes'
 
@@ -15,9 +16,8 @@ export const DeleteAnnouncementModal: React.FC<
         return null
     }
 
-    const modalContent = (
-        <div
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+    return (
+        <Modal>
             <div
                 className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
                 <button
@@ -81,11 +81,6 @@ export const DeleteAnnouncementModal: React.FC<
                     </button>
                 </div>
             </div>
-        </div>
-    )
-
-    return createPortal(
-        modalContent,
-        document.body
+        </Modal>
     )
 }
