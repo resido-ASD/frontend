@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
 import { X, Wallet, Loader2, CheckCircle2 } from 'lucide-react'
 import { CreditPersonalWalletUseCase } from '@/Application/UseCases/CreditPersonalWalletUseCase'
 import { CreditBuildingWalletUseCase } from '@/Application/UseCases/CreditBuildingWalletUseCase'
 import { financialService } from '@/Infrastructure/Services/FinancialService'
 import { formatBudget } from '@/utils/formatters'
+import { getApiErrorMessage } from '@/utils/errorMessage'
+import { Modal } from '@/View/components/common/Modal'
 
 const creditPersonalUseCase = new CreditPersonalWalletUseCase(financialService)
 const creditBuildingUseCase = new CreditBuildingWalletUseCase(financialService)
@@ -69,8 +70,7 @@ export const WalletTopUpModal: React.FC<WalletTopUpModalProps> = ({
       setSuccess(true)
       onSuccess()
     } catch (err: unknown) {
-      const apiError = err as { response?: { data?: { detail?: string } } }
-      setError(apiError.response?.data?.detail || 'Something went wrong. Please try again.')
+      setError(getApiErrorMessage(err, 'Something went wrong. Please try again.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -85,8 +85,8 @@ export const WalletTopUpModal: React.FC<WalletTopUpModalProps> = ({
     onClose()
   }
 
-  const modalContent = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+  return (
+    <Modal>
       <div className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
         <button
           type="button"
@@ -202,8 +202,6 @@ export const WalletTopUpModal: React.FC<WalletTopUpModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   )
-
-  return createPortal(modalContent, document.body)
 }

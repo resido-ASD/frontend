@@ -1,8 +1,8 @@
-import { createPortal } from 'react-dom'
 import { useState, useEffect } from 'react'
 import { X, Vote, Calendar, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 import type { Poll, VoteDTO } from '@/Domain/Entities/Poll'
 import { formatRequestDate } from '@/utils/formatters'
+import { Modal } from '@/View/components/common/Modal'
 
 interface PollVoteModalProps {
   isOpen: boolean
@@ -52,21 +52,20 @@ export const PollVoteModal: React.FC<PollVoteModalProps> = ({
   if (!isOpen) return null
 
   if (isLoadingPoll || !poll) {
-    return createPortal(
-      <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
+    return (
+      <Modal>
         <div className="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-3d border border-white/70 flex items-center justify-center gap-2 text-slate-500 text-sm">
           <Loader2 size={18} className="animate-spin" />
           <span>Loading poll...</span>
         </div>
-      </div>,
-      document.body
+      </Modal>
     )
   }
 
   const formattedDate = formatRequestDate(poll.created_at)
 
-  const modalContent = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+  return (
+    <Modal>
       <div className="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/70 relative max-h-[85vh] overflow-y-auto">
         <button
           type="button"
@@ -186,8 +185,6 @@ export const PollVoteModal: React.FC<PollVoteModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   )
-
-  return createPortal(modalContent, document.body)
 }

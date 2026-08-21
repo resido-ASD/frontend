@@ -35,8 +35,8 @@ const mapListItem = (
   assigned_worker: item.assigned_worker
     ? mapUser(item.assigned_worker)
     : null,
-  building_id: item.building_id,
-  unit_id: item.unit_id,
+  building_id: item.building_id ?? item.building?.id ?? 0,
+  unit_id: item.unit_id ?? item.unit?.id ?? null,
   payment_method: item.payment_method ?? null,
   budget: item.budget ?? null,
   created_at: item.created_at,

@@ -1,6 +1,7 @@
 import {useState, useEffect} from 'react'
-import {createPortal} from 'react-dom'
 import {X, FileText} from 'lucide-react'
+import {Modal} from '@/View/components/common/Modal'
+import {getApiErrorMessage} from '@/utils/errorMessage'
 
 interface TaskReportModalProps {
     isOpen: boolean
@@ -21,7 +22,6 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
     const [description, setDescription] = useState<string>('')
     const [error, setError] = useState<string | null>(null)
 
-    // Sync initial data if editing an existing report
     useEffect(() => {
         if (isOpen) {
             setFinalCost(initialData?.finalCost ? String(initialData.finalCost) : '')
@@ -48,17 +48,15 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                 description: description.trim() || undefined,
             })
             onClose()
-        } catch (err: any) {
-            setError(err?.message || 'Failed to submit the report.')
+        } catch (err: unknown) {
+            setError(getApiErrorMessage(err, 'Failed to submit the report.'))
         }
     }
 
-    const modalContent = (
-        <div
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+    return (
+        <Modal>
             <div
                 className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
-                {/* Close Button */}
                 <button
                     type="button"
                     onClick={onClose}
@@ -68,7 +66,6 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                     <X size={20}/>
                 </button>
 
-                {/* Modal Header */}
                 <div className="text-center mb-6">
                     <div
                         className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-worker-main/10 text-worker-main mb-2">
@@ -89,9 +86,7 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                     </div>
                 )}
 
-                {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Final Cost Field */}
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                             Final Cost <span className="text-red-500">*</span>
@@ -108,13 +103,11 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                         />
                     </div>
 
-                    {/* Description Field */}
                     <div>
                         <div className="flex justify-between items-center mb-1.5">
                             <label className="block text-xs font-semibold text-slate-700">
-                                Description
+                                Description <span className="text-red-500">*</span>
                             </label>
-                            <span className="text-[10px] text-slate-400">Optional</span>
                         </div>
                         <textarea
                             rows={3}
@@ -125,7 +118,6 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                         />
                     </div>
 
-                    {/* Actions */}
                     <div className="pt-2 flex items-center gap-2">
                         <button
                             type="button"
@@ -149,8 +141,6 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                     </div>
                 </form>
             </div>
-        </div>
+        </Modal>
     )
-
-    return createPortal(modalContent, document.body)
 }

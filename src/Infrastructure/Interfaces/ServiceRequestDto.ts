@@ -32,6 +32,8 @@ export interface ApiServiceRequestListItem {
   status: string
   resident: ApiUser
   assigned_worker: ApiUser | null
+  building?: { id: number; name: string }
+  unit?: { id: number; unit_number: string } | null
   building_id: number
   unit_id: number | null
   payment_method?: string | null

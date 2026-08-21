@@ -6,7 +6,7 @@ import { useBuildingOptions } from '@/View/hooks/useBuildingOptions'
 
 export function Register() {
     const navigate = useNavigate()
-    const { register, isLoading, error } = useAuth()
+    const { register, login, isLoading, error } = useAuth()
     const { buildings, loading: buildingsLoading } = useBuildingOptions()
 
     const [firstName, setFirstName] = useState('')
@@ -86,7 +86,27 @@ export function Register() {
                 unit_id: role === 'resident' ? Number(selectedUnitId) : undefined,
             })
 
-            window.location.href = '/login'
+            const loginResponse = await login({
+                username,
+                password,
+            })
+
+            const registeredRole = loginResponse.user.role
+
+            if (registeredRole === 'resident') {
+                window.location.href = '/dashboard'
+                return
+            }
+
+            if (registeredRole === 'service_worker') {
+                window.location.href = '/tasks'
+                return
+            }
+
+            if (registeredRole === 'manager') {
+                window.location.href = '/waiting-approval'
+                return
+            }
         } catch (err: any) {
             const fe = err.fieldErrors
             if (fe && typeof fe === 'object') {

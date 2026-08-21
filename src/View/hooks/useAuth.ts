@@ -1,6 +1,9 @@
 import {useEffect, useState} from 'react'
 import type {User} from '@/Domain/Entities/User'
-import type {LoginRequest, RegisterRequest} from '@/Domain/Services/Interface/IAuthService'
+import type {
+    LoginRequest,
+    RegisterRequest
+} from '@/Domain/Services/Interface/IAuthService'
 import {authService} from '@/Infrastructure/Services/AuthService'
 
 export const useAuth = () => {
