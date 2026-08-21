@@ -1,7 +1,7 @@
-import type { IChargeService } from '@/Domain/Services/Interface/IChargeService'
+import type { IChargeService, MonthlyChargeInput } from '@/Domain/Services/Interface/IChargeService'
 import type { ChargeItem } from '@/Domain/Entities/Charge'
 import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
-import type { ApiResidentCharge } from '@/Infrastructure/Interfaces/FinancialDto'
+import type { ApiResidentCharge, ApiMonthlyChargeCreate } from '@/Infrastructure/Interfaces/FinancialDto'
 
 const mapCharge = (dto: ApiResidentCharge): ChargeItem => ({
   id: dto.id,
@@ -37,6 +37,16 @@ export class ChargeService implements IChargeService {
 
   async markChargePaid(chargeId: number): Promise<void> {
     await httpClient.post(`/financial/charges/${chargeId}/mark-paid/`)
+  }
+
+  async createMonthlyCharges(buildingName: string, input: MonthlyChargeInput): Promise<void> {
+    const payload: ApiMonthlyChargeCreate = {
+      amount: input.amount.toFixed(2),
+      title: input.title,
+    }
+    if (input.billing_period_id) payload.billing_period_id = input.billing_period_id
+    if (input.unit_ids) payload.unit_ids = input.unit_ids
+    await httpClient.post(`/financial/buildings/${buildingName}/monthly-charges/`, payload)
   }
 }
 

@@ -15,6 +15,7 @@ export interface LoginResponse {
     email: string
     username: string
     role: 'resident' | 'service_worker' | 'manager'
+    manager_approval_status: 'pending' | 'approved' | 'rejected' | null
   }
 }
 
@@ -26,6 +27,7 @@ export interface RegisterRequest {
   role: 'resident' | 'service_worker' | 'manager'
   password: string
   password_confirm: string
+  unit_id?: number | null
 }
 
 export interface RegisterResponse {

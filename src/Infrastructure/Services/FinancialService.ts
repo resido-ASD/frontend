@@ -2,14 +2,12 @@ import type { IFinancialService } from '@/Domain/Services/Interface/IFinancialSe
 import type { SettlementPreview, SettlementResult } from '@/Domain/Entities/Settlement'
 import type { BuildingWallet } from '@/Domain/Entities/BuildingWallet'
 import type { UserWallet } from '@/Domain/Entities/UserWallet'
-import type { WalletTransaction } from '@/Domain/Entities/WalletTransaction'
 import { httpClient } from '@/Infrastructure/Configuration/HttpClient'
 import type {
   ApiBuildingWallet,
   ApiSettlementPreview,
   ApiServiceCost,
   ApiUserWallet,
-  ApiWalletTransaction,
 } from '@/Infrastructure/Interfaces/FinancialDto'
 
 const mapPreview = (dto: ApiSettlementPreview): SettlementPreview => ({
@@ -45,16 +43,6 @@ const mapBuildingWallet = (dto: ApiBuildingWallet): BuildingWallet => ({
   balance: dto.balance,
 })
 
-const mapWalletTransaction = (dto: ApiWalletTransaction): WalletTransaction => ({
-  id: dto.id,
-  transactionType: dto.transaction_type,
-  amount: dto.amount,
-  balanceAfter: dto.balance_after,
-  description: dto.description,
-  serviceRequestTitle: dto.service_request_title,
-  createdAt: dto.created_at,
-})
-
 export class FinancialService implements IFinancialService {
   async previewSettlement(
     serviceRequestId: number,
@@ -83,13 +71,6 @@ export class FinancialService implements IFinancialService {
   async getBuildingWallets(): Promise<BuildingWallet[]> {
     const response = await httpClient.get<ApiBuildingWallet[]>('/financial/wallet/')
     return response.data.map(mapBuildingWallet)
-  }
-
-  async getBuildingWalletTransactions(buildingId: number): Promise<WalletTransaction[]> {
-    const response = await httpClient.get<ApiWalletTransaction[]>(
-      `/financial/buildings/${buildingId}/wallet/transactions/`
-    )
-    return response.data.map(mapWalletTransaction)
   }
 
   async getPersonalWallet(): Promise<UserWallet> {
