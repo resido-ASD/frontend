@@ -3,6 +3,7 @@ import type { User } from '@/Domain/Entities/User'
 import type { Message } from '@/Domain/Entities/Conversation'
 import { messengerService } from '@/Infrastructure/Services/MessengerService'
 import { useUnreadMessagesStore } from '@/stores/unreadMessages'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const POLL_INTERVAL = 5000
 
@@ -57,8 +58,7 @@ export function useMessenger(currentUser: User | null) {
         void fetchMessages(conversation.id)
       }, POLL_INTERVAL)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to open chat.'
-      setError(msg)
+      setError(getApiErrorMessage(err, 'Failed to open chat.'))
     } finally {
       setIsLoading(false)
     }
