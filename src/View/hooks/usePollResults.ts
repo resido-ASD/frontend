@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import type { PollResults } from '@/Domain/Entities/Poll'
 import { GetManagerPollResultsUseCase } from '@/Application/UseCases/GetManagerPollResultsUseCase'
 import { pollService } from '@/Infrastructure/Services/PollService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const getManagerPollResultsUseCase = new GetManagerPollResultsUseCase(pollService)
 
@@ -17,7 +18,7 @@ export function usePollResults() {
       const result = await getManagerPollResultsUseCase.execute(pollId)
       setResults(result)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to load poll results.')
+      setError(getApiErrorMessage(err, 'Unable to load poll results.'))
     } finally {
       setIsLoading(false)
     }

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { chargeService } from '@/Infrastructure/Services/ChargeService'
 import type { MonthlyChargeInput } from '@/Domain/Services/Interface/IChargeService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 export function useCreateMonthlyCharge(buildingName: string | null) {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -16,8 +17,7 @@ export function useCreateMonthlyCharge(buildingName: string | null) {
     try {
       await chargeService.createMonthlyCharges(buildingName, input)
     } catch (err: unknown) {
-      const apiError = err as { response?: { data?: { detail?: string } } }
-      setError(apiError.response?.data?.detail || 'Failed to create charge.')
+      setError(getApiErrorMessage(err, 'Failed to create charge.'))
       throw err
     } finally {
       setIsSubmitting(false)

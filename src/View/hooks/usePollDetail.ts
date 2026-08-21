@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Poll } from '@/Domain/Entities/Poll'
 import { GetManagerPollDetailUseCase } from '@/Application/UseCases/GetManagerPollDetailUseCase'
 import { pollService } from '@/Infrastructure/Services/PollService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const getManagerPollDetailUseCase = new GetManagerPollDetailUseCase(pollService)
 
@@ -17,7 +18,7 @@ export function usePollDetail() {
       const result = await getManagerPollDetailUseCase.execute(pollId)
       setPoll(result)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to load poll details.')
+      setError(getApiErrorMessage(err, 'Unable to load poll details.'))
     } finally {
       setIsLoading(false)
     }

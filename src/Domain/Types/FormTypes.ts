@@ -10,18 +10,6 @@ export interface FormInputProps {
   disabled?: boolean
 }
 
-export interface Option {
-  value: string | number
-  label: string
-}
-
-export interface FormSelectProps {
-  label: string
-  options: Option[]
-  placeholder?: string
-  required?: boolean
-}
-
 export interface FormTextareaProps {
   label: string
   placeholder?: string

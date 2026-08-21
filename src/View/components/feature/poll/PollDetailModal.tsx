@@ -1,8 +1,8 @@
-import { createPortal } from 'react-dom'
 import { X, Vote, Calendar, BarChart3, Loader2, Lock } from 'lucide-react'
 import type { Poll, PollResults } from '@/Domain/Entities/Poll'
 import { formatRequestDate } from '@/utils/formatters'
 import { useEffect } from 'react'
+import { Modal } from '@/View/components/common/Modal'
 
 interface PollDetailModalProps {
   isOpen: boolean
@@ -43,8 +43,8 @@ export const PollDetailModal: React.FC<PollDetailModalProps> = ({
   const formattedDate = formatRequestDate(poll.created_at)
   const isOpenStatus = poll.status === 'OPEN'
 
-  const modalContent = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+  return (
+    <Modal>
       <div className="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/70 relative max-h-[85vh] overflow-y-auto">
         <button
           type="button"
@@ -151,8 +151,6 @@ export const PollDetailModal: React.FC<PollDetailModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   )
-
-  return createPortal(modalContent, document.body)
 }
