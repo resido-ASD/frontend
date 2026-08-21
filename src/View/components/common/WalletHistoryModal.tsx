@@ -1,8 +1,8 @@
-import { createPortal } from 'react-dom'
 import { X, ArrowDownCircle, ArrowUpCircle, Loader2, History } from 'lucide-react'
 import { useWalletTransactions } from '@/View/hooks/useWalletTransactions'
 import { formatBudget } from '@/utils/formatters'
 import { formatRequestDate } from '@/utils/formatters'
+import { Modal } from '@/View/components/common/Modal'
 
 interface WalletHistoryModalProps {
   isOpen: boolean
@@ -14,8 +14,8 @@ export const WalletHistoryModal: React.FC<WalletHistoryModalProps> = ({ isOpen, 
 
   if (!isOpen) return null
 
-  const modalContent = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+  return (
+    <Modal>
       <div className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
         <button
           type="button"
@@ -104,8 +104,6 @@ export const WalletHistoryModal: React.FC<WalletHistoryModalProps> = ({ isOpen, 
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
-
-  return createPortal(modalContent, document.body)
 }
