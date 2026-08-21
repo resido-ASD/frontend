@@ -11,6 +11,8 @@ export interface User {
   role: 'resident' | 'service_worker' | 'manager'
   firstName: string
   lastName: string
+  managerApprovalStatus?: string | null
+  buildingId?: number
   managed_buildings?: BuildingInfo[]
   active_residency?: {
     building?: BuildingInfo
