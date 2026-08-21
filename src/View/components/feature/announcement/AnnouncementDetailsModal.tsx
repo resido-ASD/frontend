@@ -1,10 +1,10 @@
-import {createPortal} from 'react-dom'
 import {AlignLeft, Calendar, Megaphone, User, X} from 'lucide-react'
 
 import type {AnnouncementDetailsModalProps} from '@/Domain/Types/AnnouncementTypes'
 import {UserRole} from '@/Domain/Enums/UserRole'
 
 import {formatRequestDate} from '@/utils/formatters'
+import {Modal} from '@/View/components/common/Modal'
 
 export const AnnouncementDetailsModal: React.FC<
     AnnouncementDetailsModalProps
@@ -27,9 +27,8 @@ export const AnnouncementDetailsModal: React.FC<
     const isManager =
         role === UserRole.MANAGER || role === 'manager'
 
-    const modalContent = (
-        <div
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+    return (
+        <Modal>
             <div
                 className="w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/70 relative">
                 <button
@@ -95,11 +94,6 @@ export const AnnouncementDetailsModal: React.FC<
                     </div>
                 </div>
             </div>
-        </div>
-    )
-
-    return createPortal(
-        modalContent,
-        document.body
+        </Modal>
     )
 }

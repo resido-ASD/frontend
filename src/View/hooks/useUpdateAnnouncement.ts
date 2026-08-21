@@ -8,6 +8,7 @@ import type {
 import { UpdateAnnouncementUseCase } from '@/Application/UseCases/UpdateAnnouncementUseCase'
 
 import { announcementService } from '@/Infrastructure/Services/AnnouncementService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const updateAnnouncementUseCase =
     new UpdateAnnouncementUseCase(
@@ -31,12 +32,7 @@ export const useUpdateAnnouncement = () => {
                 data
             )
         } catch (err: unknown) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to update announcement.'
-
-            setError(message)
+            setError(getApiErrorMessage(err, 'Failed to update announcement.'))
             throw err
         } finally {
             setIsUpdating(false)
