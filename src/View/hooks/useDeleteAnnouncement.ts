@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { DeleteAnnouncementUseCase } from '@/Application/UseCases/DeleteAnnouncementUseCase'
 
 import { announcementService } from '@/Infrastructure/Services/AnnouncementService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const deleteAnnouncementUseCase =
     new DeleteAnnouncementUseCase(
@@ -24,12 +25,7 @@ export const useDeleteAnnouncement = () => {
                 announcementId
             )
         } catch (err: unknown) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to delete announcement.'
-
-            setError(message)
+            setError(getApiErrorMessage(err, 'Failed to delete announcement.'))
             throw err
         } finally {
             setIsDeleting(false)
