@@ -6,6 +6,7 @@ import {useWorkReport} from "@/View/hooks/useWorkReport"
 import {useSettlement} from "@/View/hooks/useSettlement"
 import {useToast} from "@/View/hooks/useToast"
 import {StatusBadge} from '@/View/components/common/StatusBadge'
+import {PaymentMethodBadge} from '@/View/components/common/PaymentMethodBadge'
 import {CustomSelect, SelectOption} from '@/View/components/common/CustomSelect'
 import {ToastStack} from '@/View/components/common/Toast'
 import {ViewTaskReportModal} from '@/View/components/feature/serviceRequest/ViewTaskReportModal'
@@ -18,6 +19,7 @@ import {
     statusConfig
 } from '@/Domain/Enums/ServiceRequestEnums'
 import {formatBudget} from '@/utils/formatters'
+import {useBuildingNames} from '@/View/hooks/useBuildingOptions'
 
 interface Worker {
     id: number;
@@ -36,6 +38,7 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                                                         onRefresh
                                                                     }) => {
     const {assignAndAccept, isAssigning} = useAssignWorker()
+    const {buildingName, unitNumber} = useBuildingNames()
     const {updateStatus, isUpdating} = useUpdateStatus()
     const {toasts, showToast, dismissToast} = useToast()
 
@@ -205,12 +208,12 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <Building2 size={13} className="text-slate-400"/>
-                                        <span>Building #{request.building_id}</span>
+                                        <span>Building {buildingName(request.building_id)}</span>
                                     </div>
                                     {request.unit_id && (
                                         <div className="flex items-center gap-1">
                                             <MapPin size={13} className="text-slate-400"/>
-                                            <span>Unit #{request.unit_id}</span>
+                                            <span>Unit {unitNumber(request.unit_id)}</span>
                                         </div>
                                     )}
                                     <div className="flex items-center gap-1">
@@ -247,16 +250,28 @@ export const ManagerRequestsList: React.FC<ManagerRequestsProps> = ({
                                     onChange={(val) => handleStatusChange(request.id, val)}
                                 />
 
-                                <CustomSelect
-                                    label="Payment Method"
-                                    value={settledMethods[request.id] || request.payment_method || ''}
-                                    options={paymentOptions}
-                                    placeholder={
-                                        isConflicted ? 'Already settled' : isPaid ? 'Settled' : isCompleted ? 'Select...' : 'Pending'
-                                    }
-                                    disabled={isPaymentDisabled}
-                                    onChange={(val) => openSettlementModal(request.id, val)}
-                                />
+                                {isPaid ? (
+                                    <div
+                                        className="flex flex-col gap-1 w-full sm:w-40 bg-white/30 p-2 rounded-xl border border-white/40 shadow-xs">
+                                        <label
+                                            className="text-[9px] font-bold text-slate-500 uppercase tracking-wider pl-0.5">
+                                            Payment Method
+                                        </label>
+                                        <PaymentMethodBadge
+                                            paymentMethod={settledMethods[request.id] || request.payment_method}/>
+                                    </div>
+                                ) : (
+                                    <CustomSelect
+                                        label="Payment Method"
+                                        value={request.payment_method || ''}
+                                        options={paymentOptions}
+                                        placeholder={
+                                            isConflicted ? 'Already settled' : isCompleted ? 'Select...' : 'Pending'
+                                        }
+                                        disabled={isPaymentDisabled}
+                                        onChange={(val) => openSettlementModal(request.id, val)}
+                                    />
+                                )}
 
                                 <div
                                     className="flex flex-col gap-1 w-full sm:w-36 bg-white/30 p-2 rounded-xl border border-white/40 shadow-xs">

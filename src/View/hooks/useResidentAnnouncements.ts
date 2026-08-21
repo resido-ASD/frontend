@@ -5,6 +5,7 @@ import type { ResidentAnnouncement } from '@/Domain/Entities/Announcement'
 import { GetResidentAnnouncementsUseCase } from '@/Application/UseCases/GetResidentAnnouncementsUseCase'
 
 import { announcementService } from '@/Infrastructure/Services/AnnouncementService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const getResidentAnnouncementsUseCase =
     new GetResidentAnnouncementsUseCase(
@@ -29,12 +30,7 @@ export const useResidentAnnouncements = () => {
 
             setAnnouncements(result)
         } catch (err: unknown) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : 'Unable to load announcements.'
-
-            setError(message)
+            setError(getApiErrorMessage(err, 'Unable to load announcements.'))
         } finally {
             setIsLoading(false)
         }

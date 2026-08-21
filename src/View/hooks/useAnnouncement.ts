@@ -5,6 +5,7 @@ import type { ManagerAnnouncement } from '@/Domain/Entities/Announcement'
 import { GetAnnouncementUseCase } from '@/Application/UseCases/GetAnnouncementUseCase'
 
 import { announcementService } from '@/Infrastructure/Services/AnnouncementService'
+import { getApiErrorMessage } from '@/utils/errorMessage'
 
 const getAnnouncementUseCase =
     new GetAnnouncementUseCase(announcementService)
@@ -35,12 +36,7 @@ export const useAnnouncement = (
 
             setAnnouncement(result)
         } catch (err: unknown) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : 'Unable to load announcement.'
-
-            setError(message)
+            setError(getApiErrorMessage(err, 'Unable to load announcement.'))
         } finally {
             setIsLoading(false)
         }

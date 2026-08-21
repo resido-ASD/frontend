@@ -4,8 +4,10 @@ import type { RequestCardProps } from '@/Domain/Types/ServiceRequestTypes'
 import { StatusBadge } from '@/View/components/common/StatusBadge'
 import { PaymentMethodBadge } from '@/View/components/common/PaymentMethodBadge'
 import { formatRequestDate, getUserFullName, formatBudget } from '@/utils/formatters'
+import { useBuildingNames } from '@/View/hooks/useBuildingOptions'
 
 export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
+  const { buildingName, unitNumber } = useBuildingNames()
   const formattedDate = formatRequestDate(request.created_at)
   const residentFullName = getUserFullName(request.resident)
   const workerFullName = request.assigned_worker
@@ -38,13 +40,13 @@ export const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
 
         <div className="flex items-center gap-1.5">
           <Building2 size={14} className="text-slate-400" />
-          <span>Building #{request.building_id}</span>
+          <span>Building {buildingName(request.building_id)}</span>
         </div>
 
         {request.unit_id && (
           <div className="flex items-center gap-1.5">
             <MapPin size={14} className="text-slate-400" />
-            <span>Unit #{request.unit_id}</span>
+            <span>Unit {unitNumber(request.unit_id)}</span>
           </div>
         )}
 

@@ -4,19 +4,22 @@ import { FormInput } from '@/View/components/common/FormInput'
 import { FormTextarea } from '@/View/components/common/FormTextarea'
 import { useServiceRequestForm } from '@/View/hooks/useServiceRequestForm'
 import { useBuildingOptions } from '@/View/hooks/useBuildingOptions'
+import { useAuth } from '@/View/hooks/useAuth'
 
 export const ServiceRequestForm: React.FC = () => {
   const { form, setField, errors, isSubmitting, successMessage, submit } =
     useServiceRequestForm()
-  const { buildings, loading: buildingsLoading } = useBuildingOptions()
+  const { buildings } = useBuildingOptions()
+  const { user } = useAuth()
 
-  const selectedBuilding = buildings.find(b => b.id === Number(form.buildingId))
+  const myBuilding = user?.active_residency?.building
+  const selectedBuilding = buildings.find(b => b.id === myBuilding?.id)
 
   useEffect(() => {
-    if (form.buildingId) {
-      setField('unitId', '')
+    if (myBuilding && !form.buildingId) {
+      setField('buildingId', String(myBuilding.id))
     }
-  }, [form.buildingId])
+  }, [myBuilding?.id, form.buildingId])
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -59,22 +62,13 @@ export const ServiceRequestForm: React.FC = () => {
         <label className="block text-xs md:text-sm font-medium text-slate-700 mb-1">
           Building
         </label>
-        <select
-          value={form.buildingId}
-          onChange={(e) => setField('buildingId', e.target.value)}
-          disabled={isSubmitting || buildingsLoading}
-          className={`w-full px-3 py-2 md:px-4 md:py-3 rounded-xl bg-white/60 border outline-none text-sm text-slate-800 transition-all disabled:opacity-60 ${
-            errors.building_id
-              ? 'border-red-400 focus:border-red-400'
-              : 'border-white/50 focus:border-resident-main'
+        <div
+          className={`w-full px-3 py-2 md:px-4 md:py-3 rounded-xl bg-white/60 border text-sm text-slate-800 ${
+            errors.building_id ? 'border-red-400' : 'border-white/50'
           }`}
         >
-          <option value="">{buildingsLoading ? 'Loading buildings...' : 'Select a building'}</option>
-          {buildings.map(b => (
-            <option key={b.id} value={b.id}>{b.name}</option>
-          ))}
-        </select>
-        {errors.building_id && <p className="mt-1 text-xs text-red-500">{errors.building_id}</p>}
+          {myBuilding?.name ?? 'No building assigned to your account'}
+        </div>
       </div>
 
       <div className="mb-3">
@@ -111,7 +105,7 @@ export const ServiceRequestForm: React.FC = () => {
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !form.buildingId}
         className="w-full inline-flex items-center justify-center gap-2 py-2.5 md:py-3 rounded-xl bg-resident-main text-white text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98] shadow-3d mt-1 disabled:opacity-60 disabled:hover:scale-100"
       >
         {isSubmitting ? (

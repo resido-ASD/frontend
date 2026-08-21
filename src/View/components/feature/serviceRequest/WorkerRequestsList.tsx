@@ -10,18 +10,16 @@ import {PaymentMethodBadge} from '@/View/components/common/PaymentMethodBadge'
 import {CustomSelect, SelectOption} from '@/View/components/common/CustomSelect'
 import {TaskReportModal} from '@/View/components/feature/serviceRequest/TaskReportModal'
 import {formatRequestDate, getUserFullName, formatBudget} from '@/utils/formatters'
+import {useBuildingNames} from '@/View/hooks/useBuildingOptions'
 
 export const WorkerRequestsList: React.FC = () => {
     const currentUser = authService.getUser()
+    const {buildingName, unitNumber} = useBuildingNames()
 
     const {requests, isLoading, error, refetch} = useAssignedServiceRequests(currentUser?.id)
     const {updateStatus, isUpdating} = useUpdateStatus()
     const {submitReport, isSubmitting} = useSubmitTaskReport()
-
-    // Manage active modal state by holding the selected request ID
     const [selectedRequestIdForReport, setSelectedRequestIdForReport] = useState<number | null>(null)
-
-    // Find active request selected for report modal
     const selectedRequest = requests.find((req) => req.id === selectedRequestIdForReport)
 
     const handleStatusChange = async (requestId: number, newStatus: string) => {
@@ -97,7 +95,6 @@ export const WorkerRequestsList: React.FC = () => {
                         const currentConfig = statusConfig[request.status] || {color: 'text-slate-700'}
                         const isCompleted = request.status === RequestStatus.COMPLETED || request.status === 'completed'
 
-                        // Check if a report already exists on this request object
                         const hasReport = Boolean((request as any)?.report)
 
                         return (
@@ -126,12 +123,12 @@ export const WorkerRequestsList: React.FC = () => {
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <Building2 size={14} className="text-slate-400"/>
-                                            <span>Building #{request.building_id}</span>
+                                            <span>Building {buildingName(request.building_id)}</span>
                                         </div>
                                         {request.unit_id && (
                                             <div className="flex items-center gap-1.5">
                                                 <MapPin size={14} className="text-slate-400"/>
-                                                <span>Unit #{request.unit_id}</span>
+                                                <span>Unit {unitNumber(request.unit_id)}</span>
                                             </div>
                                         )}
                                         <div className="flex items-center gap-1.5">
@@ -147,7 +144,6 @@ export const WorkerRequestsList: React.FC = () => {
                                     </div>
                                 </div>
 
-                                {/* Actions Container */}
                                 <div className="flex flex-wrap items-end gap-2.5 w-full md:w-auto">
                                     <CustomSelect
                                         label="Update Status"
@@ -159,7 +155,6 @@ export const WorkerRequestsList: React.FC = () => {
                                         onChange={(val) => handleStatusChange(request.id, val)}
                                     />
 
-                                    {/* Submit / Edit Report Container */}
                                     <div
                                         className="flex flex-col gap-1 w-full sm:w-40 bg-white/30 p-2 rounded-xl border border-white/40 shadow-xs">
                                         <label
@@ -187,7 +182,6 @@ export const WorkerRequestsList: React.FC = () => {
                 </div>
             )}
 
-            {/* Modal for Report Submission / Editing */}
             <TaskReportModal
                 isOpen={selectedRequestIdForReport !== null}
                 isSubmitting={isSubmitting}

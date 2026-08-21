@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Wrench,
   CheckSquare,
-  History,
   Home,
   Receipt,
   CalendarCheck,
@@ -132,12 +131,6 @@ export const Navbar: React.FC<NavbarProps> = ({ role }) => {
             label: 'My Tasks',
             icon: CheckSquare,
             path: '/tasks',
-          },
-          {
-            id: 'history',
-            label: 'History',
-            icon: History,
-            path: '/history',
           },
           {
             id: 'contacts',
