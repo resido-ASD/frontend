@@ -21,6 +21,7 @@ export class AuthService implements IAuthService {
             role: data.role,
             firstName: data.first_name,
             lastName: data.last_name,
+            managerApprovalStatus: data.manager_approval_status,
             managed_buildings: data.managed_buildings ?? [],
             active_residency: data.active_residency ?? null,
         }
@@ -48,6 +49,7 @@ export class AuthService implements IAuthService {
             role: user.role,
             firstName: user.first_name,
             lastName: user.last_name,
+            managerApprovalStatus: user.manager_approval_status
         }
 
         localStorage.setItem('user', JSON.stringify(mappedUser))
