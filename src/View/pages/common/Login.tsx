@@ -42,7 +42,7 @@ export function Login() {
             if (role === 'service_worker') {
                 window.location.href = '/tasks'
             } else if (role === 'manager' && response.user.manager_approval_status === 'pending') {
-                window.location.href = '/dashboard'
+                window.location.href = '/waiting-approval'
             } else {
                 window.location.href = '/dashboard'
             }
