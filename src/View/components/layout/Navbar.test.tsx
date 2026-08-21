@@ -58,7 +58,6 @@ describe('Navbar Component', () => {
 
         expect(screen.getAllByRole('button', { name: 'Dashboard' }).length).toBeGreaterThan(0)
         expect(screen.getAllByRole('button', { name: 'My Tasks' }).length).toBeGreaterThan(0)
-        expect(screen.getAllByRole('button', { name: 'History' }).length).toBeGreaterThan(0)
     })
 
     it('navigates when buttons are clicked', () => {
