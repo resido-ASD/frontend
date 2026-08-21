@@ -38,10 +38,13 @@ export interface RegisterResponse {
   username: string
   role: 'resident' | 'service_worker' | 'manager'
 }
+
 export interface IAuthService {
   login(data: LoginRequest): Promise<LoginResponse>
+  register(data: RegisterRequest): Promise<RegisterResponse>
   logout(): Promise<void>
+  fetchCurrentUser(): Promise<User>
   getToken(): string | null
   getUser(): User | null
-  register(data: RegisterRequest): Promise<RegisterResponse>
+  getManagedBuildingId(): number | null
 }

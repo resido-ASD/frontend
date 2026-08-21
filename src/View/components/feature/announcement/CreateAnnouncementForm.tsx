@@ -3,7 +3,7 @@ import {Send, Megaphone, Loader2} from 'lucide-react'
 import {RoleConfig, UserRole} from '@/Domain/Enums/UserRole'
 
 interface CreateAnnouncementFormProps {
-    onSubmitAnnouncement: (data: { title: string; description: string }) => Promise<void>
+    onSubmitAnnouncement: (data: { title: string; content: string }) => Promise<void>
     isSubmitting?: boolean
 }
 
@@ -12,7 +12,7 @@ export const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
                                                                                   isSubmitting = false,
                                                                               }) => {
     const [title, setTitle] = useState('')
-    const [description, setDescription] = useState('')
+    const [content, setContent] = useState('')
     const [validationError, setValidationError] = useState<string | null>(null)
 
     const managerConfig = RoleConfig[UserRole.MANAGER]
@@ -30,10 +30,10 @@ export const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
         try {
             await onSubmitAnnouncement({
                 title: title.trim(),
-                description: description.trim(),
+                content: content.trim(),
             })
             setTitle('')
-            setDescription('')
+            setContent('')
         } catch {
 
         }
@@ -84,8 +84,8 @@ export const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
                     <textarea
                         id="announcement-desc"
                         rows={3}
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
                         placeholder="Write announcement details..."
                         className="w-full px-3 py-2 bg-slate-50/50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-all resize-none"
                         disabled={isSubmitting}

@@ -1,55 +1,57 @@
-import { createPortal } from 'react-dom'
-import { X, AlertTriangle, Loader2 } from 'lucide-react'
+import {createPortal} from 'react-dom'
+import {AlertTriangle, Loader2, X} from 'lucide-react'
 
-interface DeleteAnnouncementModalProps {
-    isOpen: boolean
-    onClose: () => void
-    onConfirm: () => void
-    isDeleting?: boolean
-}
+import type {DeleteAnnouncementModalProps} from '@/Domain/Types/AnnouncementTypes'
 
-export const DeleteAnnouncementModal: React.FC<DeleteAnnouncementModalProps> = ({
-                                                                                    isOpen,
-                                                                                    onClose,
-                                                                                    onConfirm,
-                                                                                    isDeleting = false,
-                                                                                }) => {
-    if (!isOpen) return null
+export const DeleteAnnouncementModal: React.FC<
+    DeleteAnnouncementModalProps
+> = ({
+         isOpen,
+         onClose,
+         onConfirm,
+         isDeleting = false,
+     }) => {
+    if (!isOpen) {
+        return null
+    }
 
     const modalContent = (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
-                {/* Close Button */}
+        <div
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+            <div
+                className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
                 <button
                     type="button"
                     onClick={onClose}
                     disabled={isDeleting}
                     className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                    <X size={20} />
+                    <X size={20}/>
                 </button>
 
-                {/* Modal Header */}
                 <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-red-500/10 text-red-700 mb-2">
-                        <AlertTriangle size={22} />
+                    <div
+                        className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-red-500/10 text-red-700 mb-2">
+                        <AlertTriangle size={22}/>
                     </div>
-                    <h2 className="text-xl font-bold text-slate-800">Delete Announcement</h2>
+
+                    <h2 className="text-xl font-bold text-slate-800">
+                        Delete Announcement
+                    </h2>
+
                     <p className="text-xs text-slate-500 mt-1">
-                        Are you sure you want to delete this announcement?
+                        Are you sure you want to delete this
+                        announcement?
                     </p>
                 </div>
 
-                {/* Warning Details Box */}
                 <div className="p-3.5 rounded-2xl bg-white/60 border border-white/50 shadow-xs mb-6">
                     <p className="text-xs text-slate-600 font-medium text-center leading-relaxed">
                         This action cannot be undone.
                     </p>
                 </div>
 
-                {/* Actions */}
                 <div className="flex items-center gap-3">
-                    {/* Cancel Button */}
                     <button
                         type="button"
                         onClick={onClose}
@@ -59,7 +61,6 @@ export const DeleteAnnouncementModal: React.FC<DeleteAnnouncementModalProps> = (
                         Cancel
                     </button>
 
-                    {/* Delete Button */}
                     <button
                         type="button"
                         onClick={onConfirm}
@@ -68,7 +69,10 @@ export const DeleteAnnouncementModal: React.FC<DeleteAnnouncementModalProps> = (
                     >
                         {isDeleting ? (
                             <>
-                                <Loader2 size={15} className="animate-spin" />
+                                <Loader2
+                                    size={15}
+                                    className="animate-spin"
+                                />
                                 <span>Deleting...</span>
                             </>
                         ) : (
@@ -80,5 +84,8 @@ export const DeleteAnnouncementModal: React.FC<DeleteAnnouncementModalProps> = (
         </div>
     )
 
-    return createPortal(modalContent, document.body)
+    return createPortal(
+        modalContent,
+        document.body
+    )
 }
