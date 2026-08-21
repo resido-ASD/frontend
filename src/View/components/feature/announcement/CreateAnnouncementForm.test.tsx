@@ -80,7 +80,7 @@ describe('CreateAnnouncementForm Component', () => {
             expect(mockOnSubmitAnnouncement).toHaveBeenCalledTimes(1)
             expect(mockOnSubmitAnnouncement).toHaveBeenCalledWith({
                 title: 'Gym Cleaning',
-                description: 'Closed on Sunday.',
+                content: 'Closed on Sunday.',
             })
             // Form should reset after successful submission
             expect(titleInput).toHaveValue('')

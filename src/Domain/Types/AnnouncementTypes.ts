@@ -1,17 +1,42 @@
-import type { Announcement } from '@/Domain/Entities/Announcement'
-import {UserRole} from "@/Domain/Enums/UserRole.ts";
+import type {
+    ManagerAnnouncement,
+    ResidentAnnouncement,
+    UpdateAnnouncementInput,
+} from '@/Domain/Entities/Announcement'
+import type {UserRole} from '@/Domain/Enums/UserRole'
+
+export type AnnouncementView =
+    | ManagerAnnouncement
+    | ResidentAnnouncement
 
 export interface AnnouncementCardProps {
-  announcement: Announcement
-  role?: UserRole | string
-  onClick?: (announcement: Announcement) => void
-  onEdit?: (announcement: Announcement) => void
-  onDelete?: (announcement: Announcement) => void
+    announcement: AnnouncementView
+    role?: UserRole | string
+    onClick?: (announcement: AnnouncementView) => void
+    onEdit?: (announcement: ManagerAnnouncement) => void
+    onDelete?: (announcement: ManagerAnnouncement) => void
 }
 
 export interface AnnouncementDetailsModalProps {
-  isOpen: boolean
-  onClose: () => void
-  announcement: Announcement | null
-  role?: UserRole | string
+    isOpen: boolean
+    onClose: () => void
+    announcement: AnnouncementView | null
+    role?: UserRole | string
+}
+
+export interface DeleteAnnouncementModalProps {
+    isOpen: boolean
+    onClose: () => void
+    onConfirm: () => void
+    isDeleting?: boolean
+}
+
+export interface EditAnnouncementModalProps {
+    isOpen: boolean
+    onClose: () => void
+    announcement: ManagerAnnouncement | null
+    onUpdateAnnouncement: (
+        data: UpdateAnnouncementInput
+    ) => Promise<void>
+    isSubmitting?: boolean
 }
