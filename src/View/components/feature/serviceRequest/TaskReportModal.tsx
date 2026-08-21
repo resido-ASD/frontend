@@ -106,9 +106,8 @@ export const TaskReportModal: React.FC<TaskReportModalProps> = ({
                     <div>
                         <div className="flex justify-between items-center mb-1.5">
                             <label className="block text-xs font-semibold text-slate-700">
-                                Description
+                                Description <span className="text-red-500">*</span>
                             </label>
-                            <span className="text-[10px] text-slate-400">Optional</span>
                         </div>
                         <textarea
                             rows={3}
