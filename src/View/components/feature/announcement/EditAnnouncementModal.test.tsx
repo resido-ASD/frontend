@@ -1,16 +1,22 @@
 import {render, screen, fireEvent, waitFor} from '@testing-library/react'
 import {describe, it, expect, vi} from 'vitest'
-import {EditAnnouncementModal} from "@/View/components/feature/announcement/EditAnnouncementModal.tsx";
-import type {Announcement} from '@/Domain/Entities/Announcement'
+import {EditAnnouncementModal} from '@/View/components/feature/announcement/EditAnnouncementModal'
+import {AnnouncementStatus} from '@/Domain/Enums/AnnouncementEnums'
+import type {ManagerAnnouncement} from '@/Domain/Entities/Announcement'
 
 describe('EditAnnouncementModal', () => {
-    const mockAnnouncement: Announcement = {
+    const mockAnnouncement: ManagerAnnouncement = {
         id: 1,
+        building_id: 10,
+        building_name: 'Building A',
+        author_id: 101,
+        author_username: 'manager_user',
         title: 'Initial Title',
-        description: 'Initial Description',
-        status: 'published',
-        created_at: '2026-08-16T10:00:00Z',
+        content: 'Initial Description',
+        status: AnnouncementStatus.PUBLISHED,
         published_at: '2026-08-16T10:00:00Z',
+        created_at: '2026-08-16T10:00:00Z',
+        updated_at: '2026-08-16T10:00:00Z',
     }
 
     it('renders nothing when isOpen is false', () => {
@@ -49,14 +55,24 @@ describe('EditAnnouncementModal', () => {
             />
         )
 
-        const titleInput = screen.getByLabelText(/title/i) as HTMLInputElement
-        const descInput = screen.getByLabelText(/description/i) as HTMLTextAreaElement
+        const titleInput = screen.getByLabelText(
+            /title/i
+        ) as HTMLInputElement
 
-        expect(titleInput.value).toBe('Initial Title')
-        expect(descInput.value).toBe('Initial Description')
+        const contentInput = screen.getByLabelText(
+            /description/i
+        ) as HTMLTextAreaElement
+
+        expect(titleInput.value).toBe(
+            'Initial Title'
+        )
+
+        expect(contentInput.value).toBe(
+            'Initial Description'
+        )
     })
 
-    it('shows validation error when title is empty on submit', async () => {
+    it('shows validation error when title is empty on submit', () => {
         render(
             <EditAnnouncementModal
                 isOpen={true}
@@ -66,13 +82,22 @@ describe('EditAnnouncementModal', () => {
             />
         )
 
-        const titleInput = screen.getByLabelText(/title/i)
-        fireEvent.change(titleInput, {target: {value: '   '}})
+        const titleInput =
+            screen.getByLabelText(/title/i)
 
-        const saveButton = screen.getByRole('button', {name: /^save$/i})
-        fireEvent.click(saveButton)
+        fireEvent.change(titleInput, {
+            target: {value: '   '},
+        })
 
-        expect(screen.getByText('Title is required.')).toBeInTheDocument()
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /^save$/i,
+            })
+        )
+
+        expect(
+            screen.getByText('Title is required.')
+        ).toBeInTheDocument()
     })
 
     it('clears validation error when user types into title field', () => {
@@ -85,20 +110,36 @@ describe('EditAnnouncementModal', () => {
             />
         )
 
-        const titleInput = screen.getByLabelText(/title/i)
-        fireEvent.change(titleInput, {target: {value: ''}})
+        const titleInput =
+            screen.getByLabelText(/title/i)
 
-        const saveButton = screen.getByRole('button', {name: /^save$/i})
-        fireEvent.click(saveButton)
+        fireEvent.change(titleInput, {
+            target: {value: ''},
+        })
 
-        expect(screen.getByText('Title is required.')).toBeInTheDocument()
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /^save$/i,
+            })
+        )
 
-        fireEvent.change(titleInput, {target: {value: 'New Title'}})
-        expect(screen.queryByText('Title is required.')).not.toBeInTheDocument()
+        expect(
+            screen.getByText('Title is required.')
+        ).toBeInTheDocument()
+
+        fireEvent.change(titleInput, {
+            target: {value: 'New Title'},
+        })
+
+        expect(
+            screen.queryByText('Title is required.')
+        ).not.toBeInTheDocument()
     })
 
-    it('calls onUpdateAnnouncement and onClose when valid form is submitted', async () => {
-        const handleUpdate = vi.fn().mockResolvedValue(undefined)
+    it('calls onUpdateAnnouncement with content and closes modal when form is valid', async () => {
+        const handleUpdate =
+            vi.fn().mockResolvedValue(undefined)
+
         const handleClose = vi.fn()
 
         render(
@@ -110,19 +151,37 @@ describe('EditAnnouncementModal', () => {
             />
         )
 
-        const titleInput = screen.getByLabelText(/title/i)
-        const descInput = screen.getByLabelText(/description/i)
+        fireEvent.change(
+            screen.getByLabelText(/title/i),
+            {
+                target: {
+                    value: 'Updated Title',
+                },
+            }
+        )
 
-        fireEvent.change(titleInput, {target: {value: 'Updated Title'}})
-        fireEvent.change(descInput, {target: {value: 'Updated Description'}})
+        fireEvent.change(
+            screen.getByLabelText(/description/i),
+            {
+                target: {
+                    value: 'Updated Description',
+                },
+            }
+        )
 
-        const saveButton = screen.getByRole('button', {name: /^save$/i})
-        fireEvent.click(saveButton)
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /^save$/i,
+            })
+        )
 
-        expect(handleUpdate).toHaveBeenCalledTimes(1)
+        await waitFor(() => {
+            expect(handleUpdate).toHaveBeenCalledTimes(1)
+        })
+
         expect(handleUpdate).toHaveBeenCalledWith({
             title: 'Updated Title',
-            description: 'Updated Description',
+            content: 'Updated Description',
         })
 
         await waitFor(() => {
@@ -130,7 +189,7 @@ describe('EditAnnouncementModal', () => {
         })
     })
 
-    it('calls onClose when Cancel button or X icon is clicked', () => {
+    it('calls onClose when Cancel button is clicked', () => {
         const handleClose = vi.fn()
 
         render(
@@ -142,8 +201,11 @@ describe('EditAnnouncementModal', () => {
             />
         )
 
-        const cancelButton = screen.getByRole('button', {name: /cancel/i})
-        fireEvent.click(cancelButton)
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /cancel/i,
+            })
+        )
 
         expect(handleClose).toHaveBeenCalledTimes(1)
     })
@@ -159,15 +221,28 @@ describe('EditAnnouncementModal', () => {
             />
         )
 
-        expect(screen.getByText('Saving...')).toBeInTheDocument()
+        expect(
+            screen.getByText('Saving...')
+        ).toBeInTheDocument()
 
-        const titleInput = screen.getByLabelText(/title/i)
-        const descInput = screen.getByLabelText(/description/i)
-        const cancelButton = screen.getByRole('button', {name: /cancel/i})
-        const saveButton = screen.getByRole('button', {name: /saving\.\.\./i})
+        const titleInput =
+            screen.getByLabelText(/title/i)
+
+        const contentInput =
+            screen.getByLabelText(/description/i)
+
+        const cancelButton =
+            screen.getByRole('button', {
+                name: /cancel/i,
+            })
+
+        const saveButton =
+            screen.getByRole('button', {
+                name: /saving\.\.\./i,
+            })
 
         expect(titleInput).toBeDisabled()
-        expect(descInput).toBeDisabled()
+        expect(contentInput).toBeDisabled()
         expect(cancelButton).toBeDisabled()
         expect(saveButton).toBeDisabled()
     })
