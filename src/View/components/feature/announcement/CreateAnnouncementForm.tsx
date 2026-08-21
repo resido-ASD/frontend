@@ -25,6 +25,11 @@ export const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
             return
         }
 
+        if (!content.trim()) {
+            setValidationError('Description is required.')
+            return
+        }
+
         setValidationError(null)
 
         try {
@@ -79,7 +84,7 @@ export const CreateAnnouncementForm: React.FC<CreateAnnouncementFormProps> = ({
                 {/* Description */}
                 <div className="space-y-1">
                     <label htmlFor="announcement-desc" className="block text-xs font-semibold text-slate-700">
-                        Description <span className="text-[10px] font-normal text-slate-400">(Optional)</span>
+                        Description <span className="text-red-500">*</span>
                     </label>
                     <textarea
                         id="announcement-desc"
