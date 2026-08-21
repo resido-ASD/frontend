@@ -53,3 +53,21 @@ export const useBuildingOptions = () => {
 
   return { buildings, loading, error }
 }
+
+export const useBuildingNames = () => {
+  const { buildings } = useBuildingOptions()
+
+  const buildingName = (id: number) =>
+    buildings.find(b => b.id === id)?.name ?? `#${id}`
+
+  const unitNumber = (id: number | null | undefined) => {
+    if (id == null) return null
+    for (const b of buildings) {
+      const unit = b.units.find(u => u.id === id)
+      if (unit) return unit.unit_number
+    }
+    return `#${id}`
+  }
+
+  return { buildingName, unitNumber }
+}
