@@ -19,11 +19,19 @@ export function Polls() {
   const { results, isLoading: isLoadingResults, fetchResults, clearResults } = usePollResults()
   const { closePoll, isClosing, error: closeError } = useClosePoll()
   const [selectedPollId, setSelectedPollId] = useState<number | null>(null)
+  const buildingId = user?.role === 'manager'
+                              ? user.managed_buildings?.[0]?.id
+                              : undefined
 
   const handleCreatePoll = async (data: { question: string; description: string; options: string[] }) => {
+    const currentBuildingId = user?.managed_buildings?.[0]?.id
+    if (currentBuildingId === undefined) {
+      return
+    }
+
     try {
       await submitPoll({
-        building_id: user?.buildingId!,
+        building_id: currentBuildingId,
         question: data.question,
         description: data.description,
         options: data.options,
@@ -67,7 +75,7 @@ export function Polls() {
           <aside className="lg:col-span-1">
             <CreatePollForm
               onSubmitPoll={handleCreatePoll}
-              buildingId={user?.buildingId}
+              buildingId={buildingId}
               isSubmitting={isSubmitting}
             />
 
