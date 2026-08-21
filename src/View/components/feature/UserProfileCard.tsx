@@ -36,7 +36,13 @@ const THEME_MAP: Record<User['role'], RoleTheme> = {
 export default function UserProfileCard({ user }: UserProfileCardProps) {
     const theme = THEME_MAP[user.role];
     const fullName = `${user.firstName} ${user.lastName}`
-    const showBuilding = (user.role === 'resident' || user.role === 'manager') && user.buildingName;
+    const buildingName =
+        user.role === 'manager'
+            ? user.managed_buildings?.[0]?.name
+            : user.role === 'resident'
+                ? user.active_residency?.building?.name
+                : undefined
+    const showBuilding = (user.role === 'resident' || user.role === 'manager') && buildingName;
 
     return (
         <div className="w-full max-w-sm flex flex-col gap-4">
@@ -71,7 +77,7 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
                     {showBuilding && (
                         <div className={`p-3.5 rounded-xl border backdrop-blur-sm transition-all duration-500 ${theme.boxBg}`}>
                             <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Assigned Property</span>
-                            <span className="text-slate-800 font-black text-xs block truncate">{user.buildingName}</span>
+                            <span className="text-slate-800 font-black text-xs block truncate">{buildingName}</span>
                         </div>
                     )}
                 </div>
