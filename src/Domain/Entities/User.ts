@@ -4,6 +4,8 @@ export interface BuildingInfo {
   status?: string
 }
 
+export type ManagerApprovalStatus = 'pending' | 'approved' | 'rejected' | null
+
 export interface User {
   id: number
   username: string
@@ -12,7 +14,6 @@ export interface User {
   firstName: string
   lastName: string
   managerApprovalStatus?: string | null
-  buildingId?: number
   managed_buildings?: BuildingInfo[]
   active_residency?: {
     building?: BuildingInfo

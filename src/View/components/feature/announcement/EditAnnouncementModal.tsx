@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react'
-import {createPortal} from 'react-dom'
 import {Edit2, Loader2, Save, X} from 'lucide-react'
 
 import type {EditAnnouncementModalProps} from '@/Domain/Types/AnnouncementTypes'
+import {Modal} from '@/View/components/common/Modal'
 
 export const EditAnnouncementModal: React.FC<
     EditAnnouncementModalProps
@@ -56,9 +56,8 @@ export const EditAnnouncementModal: React.FC<
         }
     }
 
-    const modalContent = (
-        <div
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+    return (
+        <Modal>
             <div
                 className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
                 <button
@@ -178,11 +177,6 @@ export const EditAnnouncementModal: React.FC<
                     </div>
                 </form>
             </div>
-        </div>
-    )
-
-    return createPortal(
-        modalContent,
-        document.body
+        </Modal>
     )
 }
