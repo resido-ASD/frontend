@@ -1,6 +1,9 @@
 import {useEffect, useState} from 'react'
 import type {User} from '@/Domain/Entities/User'
-import type {LoginRequest, RegisterRequest} from '@/Domain/Services/Interface/IAuthService'
+import type {
+    LoginRequest,
+    RegisterRequest
+} from '@/Domain/Services/Interface/IAuthService'
 import {authService} from '@/Infrastructure/Services/AuthService'
 
 export const useAuth = () => {
@@ -9,25 +12,8 @@ export const useAuth = () => {
             authService.getUser()
         )
 
-  useEffect(() => {
-    if (!authService.getToken()) return
-    httpClient.get('/auth/me/').then(({data}) => {
-      const me = data as { managed_buildings?: { id: number }[] }
-      const refreshed: User = {
-        id: data.id,
-        username: data.username,
-        email: data.email,
-        role: data.role,
-        firstName: data.first_name,
-        lastName: data.last_name,
-        managerApprovalStatus: data.manager_approval_status,
-        buildingId: me.managed_buildings?.[0]?.id,
-        active_residency: data.active_residency ?? null,
-      }
-      localStorage.setItem('user', JSON.stringify(refreshed))
-      setUser(refreshed)
-    }).catch(() => {})
-  }, [])
+    const [isLoading, setIsLoading] =
+        useState(false)
 
     const [error, setError] =
         useState<string | null>(null)
