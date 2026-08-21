@@ -71,12 +71,37 @@ export default function App() {
         }
     }
 
+    const HomeLayout = () => {
+        if (!isAuthenticated) {
+            return (
+                <div className="min-h-screen font-sans flex flex-col text-slate-800 bg-gradient-to-tr from-worker-content via-slate-50 via-white to-resident-content relative" dir="rtl">
+                    <main className="flex-1 w-full" dir="ltr">
+                        <Home/>
+                    </main>
+                </div>
+            )
+        }
+
+        return (
+            <RootLayout>
+                {!pending && <Navbar role={currentRole}/>}
+                <div className="flex-1 w-full" dir="ltr">
+                    {!pending && <Header role={currentRole}/>}
+                    <main>
+                        <Home/>
+                    </main>
+                </div>
+            </RootLayout>
+        )
+    }
+
     return (
         <BrowserRouter>
             <Routes>
+                <Route path="/" element={<HomeLayout/>}/>
+                <Route path="/home" element={<Navigate to="/" replace/>}/>
                 <Route path="/login" element={<Login/>}/>
                 <Route path="/register" element={<Register/>}/>
-                <Route path="/home" element={<Home/>}/>
 
                 <Route
                     path="/*"
@@ -88,9 +113,16 @@ export default function App() {
                                     {!pending && <Header role={currentRole}/>}
                                     <main>
                                         <Routes>
-                                            <Route path="/" element={<Home/>}/>
                                             {renderRoutes()}
-                                            <Route path="*" element={<Navigate to="/" replace/>}/>
+                                            <Route
+                                                path="*"
+                                                element={
+                                                    <Navigate
+                                                        to={currentRole === UserRole.EMPLOYEE ? '/tasks' : '/dashboard'}
+                                                        replace
+                                                    />
+                                                }
+                                            />
                                         </Routes>
                                     </main>
                                 </div>
