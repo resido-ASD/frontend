@@ -42,6 +42,11 @@ export const EditAnnouncementModal: React.FC<
             return
         }
 
+        if (!content.trim()) {
+            setValidationError('Description is required.')
+            return
+        }
+
         setValidationError(null)
 
         try {
@@ -126,9 +131,7 @@ export const EditAnnouncementModal: React.FC<
                             className="block text-xs font-semibold text-slate-700"
                         >
                             Description
-                            <span className="text-[10px] font-normal text-slate-400 ml-1">
-                (Optional)
-              </span>
+                            <span className="text-red-500 ml-1">*</span>
                         </label>
 
                         <textarea
