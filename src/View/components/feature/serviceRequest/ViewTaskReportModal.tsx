@@ -1,6 +1,6 @@
-import {createPortal} from 'react-dom'
 import {X, Wallet, AlignLeft, CheckCircle2, Loader2} from 'lucide-react'
 import {formatBudget} from '@/utils/formatters'
+import {Modal} from '@/View/components/common/Modal'
 
 interface ViewTaskReportModalProps {
     isOpen: boolean
@@ -27,9 +27,8 @@ export const ViewTaskReportModal: React.FC<ViewTaskReportModalProps> = ({
         ? formatBudget(reportData.finalCost)
         : 'N/A'
 
-    const modalContent = (
-        <div
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+    return (
+        <Modal>
             <div
                 className="w-full max-w-sm bg-white/50 backdrop-blur-xl rounded-3xl p-6 shadow-3d border border-white/60 relative">
                 <button
@@ -96,8 +95,6 @@ export const ViewTaskReportModal: React.FC<ViewTaskReportModalProps> = ({
                     </button>
                 </div>
             </div>
-        </div>
+        </Modal>
     )
-
-    return createPortal(modalContent, document.body)
 }
