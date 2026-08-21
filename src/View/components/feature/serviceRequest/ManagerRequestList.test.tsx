@@ -122,7 +122,7 @@ it('disables Payment Method select when task is not completed', () => {
         expect(paymentSelect).not.toBeDisabled()
     })
 
-    it('locks Payment Method select if payment method is already submitted', () => {
+    it('replaces Payment Method select with locked text when payment method is already submitted', () => {
         const paidRequest = {
             ...mockRequest,
             status: RequestStatus.COMPLETED,
@@ -137,10 +137,8 @@ it('disables Payment Method select when task is not completed', () => {
             />
         )
 
-        const selects = screen.getAllByRole('combobox')
-        const paymentSelect = selects[2]
-
-        expect(paymentSelect).toBeDisabled()
+        expect(screen.getAllByRole('combobox')).toHaveLength(2)
+        expect(screen.getByText('Split equally among units')).toBeInTheDocument()
     })
 
     it('disables View Report button when task status is not COMPLETED', () => {
