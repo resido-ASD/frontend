@@ -23,6 +23,7 @@ export const useAuth = () => {
         lastName: data.last_name,
         managerApprovalStatus: data.manager_approval_status,
         buildingId: me.managed_buildings?.[0]?.id,
+        active_residency: data.active_residency ?? null,
       }
       localStorage.setItem('user', JSON.stringify(refreshed))
       setUser(refreshed)
